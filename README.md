@@ -8,6 +8,7 @@ index.html            product list (cards filtered by category)
 ohmyzip/index.html    ohmyZip page
 ohmypic/index.html    ohMypic page
 dojang/index.html     인주공방 page (web service; source is private, so no repository links)
+uiux/                 UI/UX 팁: index.html, uiux.css, uiux.js (page), hero.js (motion player), decks/ (generated), vendor/gsap.min.js
 privacy/index.html    privacy policy (operator servi, woorimro@gmail.com) with the cookie settings button
 404.html              not-found page (wire it as the server's 404 document)
 assets/               style.css, site.js, analytics.js, consent.js, favicon.svg, icons/
@@ -15,6 +16,7 @@ assets/og/            1200x630 social preview images, assets/logo-512.png (Organ
 robots.txt, sitemap.xml, llms.txt
 scripts/check_site.py site check (not served)
 scripts/make_images.py regenerates assets/og/*.png and the logo (not served)
+scripts/build_uiux.py  regenerates uiux/decks/ and uiux/vendor/ from the motion deck exports (not served)
 ```
 
 ## Downloads
@@ -30,13 +32,26 @@ Google Analytics 4 (`G-L2JC38M4HL`) loads only on `servi.im` and only after the 
 cookie banner (`assets/consent.js`). Before that no Google tag is requested. The choice is stored in localStorage
 (`servi:consent`); the footer "쿠키 설정" button reopens the banner. Withdrawal stops sending immediately
 (`ga-disable-<ID>`, `analytics_storage: denied`) and deletes the `_ga` cookies. Consent Mode v2 ad signals stay denied.
-Events (`download_click`, `service_open` for web-service 「바로 쓰기」 links with `data-service`, `release_notes_click`, `git_clone_copy`, `category_filter`, `faq_open`) go through `track()`.
+Events (`download_click`, `service_open` for web-service 「바로 쓰기」 links with `data-service`, `release_notes_click`, `git_clone_copy`, `category_filter`, `faq_open`, `uiux_copy` for the UI/UX 팁 copy buttons) go through `track()`.
 If what analytics collects changes, update `privacy/index.html` and bump `VERSION` in `assets/analytics.js` so
 visitors are asked again. Every page must load `/assets/consent.js` and link `/privacy/`.
 
 The server CSP must allow `https://www.googletagmanager.com` in `script-src`, and
 `https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com https://*.g.doubleclick.net`
 in `img-src` and `connect-src`.
+
+## UI/UX 팁 (/uiux/)
+
+The hero plays two motion decks exported as standalone slide shows (fixed 1920x1080 canvas, GSAP 3).
+The site CSP allows styles only from files, so the decks cannot be iframed or shipped as exported:
+`python -X utf8 scripts/build_uiux.py <decks-dir>` moves every inline `style=""` into generated classes
+(`uiux/decks/<deck>.css`), rewrites `design.css` for a shadow root (`uiux/decks/deck.css`) and writes the
+slides as ES modules (`uiux/decks/<deck>.js`). `uiux/hero.js` renders them in a shadow root, scales them to the
+page, and keeps the decks' entrance and transition motion; speaker notes become the readable caption. Autoplay
+stops while the player is off screen, hovered or focused, and `prefers-reduced-motion` shows still slides.
+Do not edit `uiux/decks/` by hand; re-run the script. GSAP is under its Standard License
+(`uiux/vendor/licenses/`, header kept). Glossary content, FAQ and the `DefinedTermSet` JSON-LD are in
+`uiux/index.html`; every `data-term` element must have an `id` (check_site verifies the anchors).
 
 ## Adding a product
 

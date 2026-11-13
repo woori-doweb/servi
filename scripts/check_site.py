@@ -23,7 +23,7 @@ import urllib.error
 import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-PAGES = ["index.html", "ohmyzip/index.html", "ohmypic/index.html", "dojang/index.html", "privacy/index.html", "404.html"]
+PAGES = ["index.html", "ohmyzip/index.html", "ohmypic/index.html", "dojang/index.html", "uiux/index.html", "privacy/index.html", "404.html"]
 INDEXABLE = [p for p in PAGES if p != "404.html"]  # deployed byte compare
 META = [p for p in INDEXABLE if p != "privacy/index.html"]  # title/description/og/JSON-LD checks
 PRIVATE = ["dojang/index.html"]  # products whose source is not public
@@ -109,9 +109,11 @@ def local(apps):
         check("/assets/consent.js" in scripts and "googletagmanager" not in html,
               f"{page}: loads consent.js, no direct Google tag ({scripts})")
         check('href="/privacy/"' in html and "data-consent-open" in html, f"{page}: privacy link and cookie settings button")
-    for js in (ROOT / "assets").glob("*.js"):
-        for imp in re.findall(r"from '(\./[^']+)'", js.read_text(encoding="utf-8")):
-            check((js.parent / imp).is_file(), f"{js.name}: import {imp} exists")
+    for js in [*(ROOT / "assets").glob("*.js"), *(ROOT / "uiux").glob("*.js")]:
+        for imp in re.findall(r"(?:from |import\()'((?:\./|/)[^']+)'", js.read_text(encoding="utf-8")):
+            target = ROOT / imp.lstrip("/") if imp.startswith("/") else js.parent / imp
+            check(target.is_file(), f"{js.relative_to(ROOT).as_posix()}: import {imp} exists")
+    uiux()
     ga = (ROOT / "assets/analytics.js").read_text(encoding="utf-8")
     check(bool(re.search(r"MEASUREMENT_ID = 'G-[A-Z0-9]{10}'", ga)) and "location.hostname === 'servi.im'" in ga,
           "analytics.js: GA4 measurement ID set, sends only on servi.im")
@@ -134,6 +136,27 @@ def local(apps):
         tags = re.findall(r'<a [^>]*href="https://[a-z0-9-]+\.servi\.im/[^>]*>', (ROOT / page).read_text(encoding="utf-8"))
         bad = [t for t in tags if 'target="_blank"' not in t or 'rel="noopener"' not in t]
         check(not bad, f"{page}: {len(tags)} service link(s) open in a new tab (target=_blank rel=noopener)")
+
+
+def uiux():
+    """/uiux/: the CSP allows style files only, so nothing may carry an inline style; every term anchor must exist."""
+    html = (ROOT / "uiux/index.html").read_text(encoding="utf-8")
+    decks = {p.name: p.read_text(encoding="utf-8") for p in (ROOT / "uiux/decks").glob("*.js")}
+    inline = [n for n, t in {"uiux/index.html": html, **decks}.items() if re.search(r'\sstyle=\\?"|<style|<script(?! (?:src|type="application/ld))', t)]
+    check(not inline, f"uiux: no inline style/script ({', '.join(inline) or 'none'})")
+    for js in ("hero.js",):
+        src = (ROOT / "uiux" / js).read_text(encoding="utf-8")
+        for href in re.findall(r'href="(/uiux/[^"$]+)"', src):
+            check((ROOT / href.lstrip("/")).is_file(), f"uiux/{js}: {href} exists")
+        for name in re.findall(r"(\w+): \(\) => import\('\./decks/(\w+)\.js'\)", src):
+            check((ROOT / f"uiux/decks/{name[1]}.css").is_file(), f"uiux/{js}: deck {name[1]} has its stylesheet")
+    counts = {n: len(re.findall(r'"label":', t)) for n, t in decks.items()}
+    check(counts == {"states.js": 14, "heuristics.js": 49}, f"uiux: deck slides {counts}")
+    graph = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)[1])["@graph"]
+    terms = next(g for g in graph if g["@type"] == "DefinedTermSet")["hasDefinedTerm"]
+    ids = set(re.findall(r'\sid="([\w-]+)"', html))
+    missing = [t["name"] for t in terms if t["url"].split("#")[1] not in ids]
+    check(len(terms) == html.count("data-term=") and not missing, f"uiux: {len(terms)} DefinedTerms, all anchors exist ({missing})")
 
 
 def services():
@@ -165,7 +188,9 @@ def deployed(base):
         status, body = request(url)
         check(status == 200 and body == (ROOT / page).read_bytes(), f"{url} -> {status}, bytes match repo")
     for ref in ["/assets/style.css", "/assets/site.js", "/assets/analytics.js", "/assets/consent.js", "/assets/icons/ohmyzip.png",
-                "/assets/og/home.png", "/robots.txt", "/sitemap.xml", "/llms.txt"]:
+                "/assets/og/home.png", "/robots.txt", "/sitemap.xml", "/llms.txt",
+                "/uiux/uiux.css", "/uiux/uiux.js", "/uiux/hero.js", "/uiux/decks/deck.css", "/uiux/decks/states.js",
+                "/uiux/decks/heuristics.js", "/uiux/vendor/gsap.min.js"]:
         status, body = request(base.rstrip("/") + ref)
         check(status == 200 and body == (ROOT / ref.lstrip("/")).read_bytes(), f"{ref} -> {status}, bytes match repo")
     status, _ = request(base.rstrip("/") + "/no-such-page-check")

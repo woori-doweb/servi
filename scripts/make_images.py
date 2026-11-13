@@ -17,6 +17,7 @@ CARDS = {
     "ohmyzip": ("ohmyzip", "ohmyZip", "Windows 압축 관리자 · 무료"),
     "ohmypic": ("ohmypic", "ohMypic", "Windows 이미지 뷰어 · 무료"),
     "dojang": ("dojang", "인주공방", "도장 이미지 만들기 · 웹 서비스 · 무료"),
+    "uiux": (None, "UI/UX 팁", "상태 · 휴리스틱 · 접근성 실무 사전"),
 }
 
 
