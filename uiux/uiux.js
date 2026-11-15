@@ -1,6 +1,13 @@
 // UI/UX 팁 (/uiux/) — page interactions. Everything here enhances content that is already readable without JS.
 import { createHero } from './hero.js';
 import { track } from '/assets/analytics.js'; // only uiux_copy (a copy-button press, covered by the privacy policy)
+import { onReveal, openFromLocation } from './guide/nav.js';
+import { initFinder } from './guide/finder.js';
+import { initCatalog } from './guide/catalog.js';
+import { initChat } from './guide/chat.js';
+import { initClips } from './guide/clips.js';
+
+document.documentElement.classList.add('js');
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -52,7 +59,7 @@ for (const btn of $$('[data-copy]')) {
     const src = btn.dataset.copyFrom ? $(btn.dataset.copyFrom) : $('[data-copy-src]', btn.parentElement);
     const ok = await copyText(src.textContent.trim());
     flashButton(btn, ok);
-    if (ok) track('uiux_copy', { term: btn.closest('[data-term]')?.dataset.term || '' });
+    if (ok) track('uiux_copy', { term: btn.closest('[data-term]')?.dataset.term || btn.closest('.ui-card')?.id || '' });
   });
 }
 
@@ -364,6 +371,7 @@ for (const list of $$('[data-listbox]')) {
     tabsEl.hidden = false; scr.classList.add('is-enhanced');
     select(0);
     scr.revealPanel = id => { const k = panels.findIndex(p => p.id === id); if (k >= 0) select(k); };
+    onReveal(el => { const panel = el.closest('.scr-panel'); if (panel) scr.revealPanel(panel.id); });
   }
 }
 
@@ -429,83 +437,6 @@ for (const list of $$('[data-listbox]')) {
   }
 }
 
-/* ---------- search (초성 · 영문 · 사람들이 하는 말) ---------- */
-const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
-const chosung = s => [...s].map(c => { const k = c.charCodeAt(0) - 0xac00; return k >= 0 && k < 11172 ? CHO[Math.floor(k / 588)] : c; }).join('');
-const norm = s => s.toLowerCase().replace(/[\s·\-–—/()'’‘“”]/g, '');
-const terms = $$('[data-term]').map(el => {
-  const name = el.dataset.term, en = el.dataset.en || '', alias = el.dataset.alias || '';
-  const section = el.closest('section');
-  const sectionName = section ? $('h2', section).textContent.trim() : '';
-  const hay = norm(`${name} ${en} ${alias}`);
-  return { el, name, en, sectionName, hay, cho: chosung(norm(`${name} ${alias}`)), nameN: norm(name), id: el.id || section?.id };
-});
-function reveal(el) {
-  const panel = el.closest('.scr-panel');
-  if (panel) $('[data-scr]').revealPanel?.(panel.id);
-  el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
-}
-{
-  const input = $('#q'), box = $('#q-results');
-  let hits = [], active = -1;
-  const close = () => { box.hidden = true; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); active = -1; };
-  const go = t => {
-    close(); input.blur();
-    reveal(t.el);
-    history.replaceState(null, '', `#${t.id}`);
-    t.el.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'start' });
-    const f = t.el.matches('h1,h2,h3,h4,[tabindex]') ? t.el : $('h3, h4', t.el);
-    if (f) { f.tabIndex = -1; f.focus({ preventScroll: true }); }
-  };
-  const setActive = k => {
-    active = k;
-    $$('a', box).forEach((a, j) => a.setAttribute('aria-selected', String(j === k)));
-    if (k >= 0) { input.setAttribute('aria-activedescendant', `q-opt-${k}`); $(`#q-opt-${k}`).scrollIntoView({ block: 'nearest' }); }
-  };
-  const run = () => {
-    const raw = input.value.trim();
-    const q = norm(raw);
-    if (!q) { close(); return; }
-    const isCho = /^[ㄱ-ㅎ]+$/.test(q);
-    hits = terms.map(t => {
-      let score = 0;
-      if (t.nameN === q) score = 100;
-      else if (t.nameN.startsWith(q)) score = 80;
-      else if (t.hay.includes(q)) score = 50;
-      else if (isCho && t.cho.includes(q)) score = chosung(t.nameN).startsWith(q) ? 70 : 40;
-      return { t, score };
-    }).filter(h => h.score).sort((a, b) => b.score - a.score).slice(0, 12).map(h => h.t);
-    box.replaceChildren();
-    if (!hits.length) {
-      const p = document.createElement('p'); p.className = 'empty'; p.textContent = `‘${raw}’에 맞는 용어가 없습니다. 다른 말이나 초성(예: ㅎㅂ)으로 찾아보세요.`; box.appendChild(p);
-    }
-    hits.forEach((t, k) => {
-      const a = document.createElement('a');
-      a.href = `#${t.id}`; a.id = `q-opt-${k}`; a.setAttribute('role', 'option'); a.setAttribute('aria-selected', 'false');
-      const b = document.createElement('b'); b.textContent = t.name;
-      const s = document.createElement('span'); s.textContent = [t.en, t.sectionName].filter(Boolean).join(' · ');
-      a.append(b, s);
-      a.addEventListener('click', e => { e.preventDefault(); go(t); });
-      box.appendChild(a);
-    });
-    box.hidden = false; input.setAttribute('aria-expanded', 'true'); setActive(hits.length ? 0 : -1);
-  };
-  input.addEventListener('input', run);
-  input.addEventListener('focus', () => { if (input.value.trim()) run(); });
-  input.addEventListener('keydown', e => {
-    if (e.key === 'ArrowDown' && hits.length) { e.preventDefault(); setActive((active + 1) % hits.length); }
-    else if (e.key === 'ArrowUp' && hits.length) { e.preventDefault(); setActive((active - 1 + hits.length) % hits.length); }
-    else if (e.key === 'Enter') { e.preventDefault(); if (hits[active]) go(hits[active]); }
-    else if (e.key === 'Escape') { if (!box.hidden) { e.stopPropagation(); close(); } else input.blur(); }
-  });
-  document.addEventListener('pointerdown', e => { if (!e.target.closest('[data-search]')) close(); });
-  document.addEventListener('keydown', e => {
-    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.target.closest('input, textarea, select, [contenteditable="true"]')) return;
-    e.preventDefault(); input.focus();
-  });
-}
-
 /* ---------- table of contents: current section ---------- */
 {
   const links = $$('[data-toc] a');
@@ -521,12 +452,10 @@ function reveal(el) {
   map.forEach((a, id) => { const s = document.getElementById(id); if (s) io.observe(s); });
 }
 
-/* ---------- deep links into hidden screen-state panels ---------- */
-function openHash() {
-  const id = decodeURIComponent(location.hash.slice(1));
-  const el = id && document.getElementById(id);
-  if (!el) return;
-  if (el.closest('.scr-panel')) { reveal(el); el.scrollIntoView({ block: 'start' }); }
-}
-addEventListener('hashchange', openHash);
-openHash();
+/* ---------- UI 부품 사전, search, helper, slide clips ---------- */
+const catalogEl = $('[data-catalog]');
+if (catalogEl) initCatalog(catalogEl);
+initFinder($('[data-search]'));
+initChat($('[data-chat]'));
+initClips($$('[data-clip]'));
+openFromLocation();

@@ -4,9 +4,9 @@
 // the full-page HUD is replaced by page controls, and the speaker notes become a readable caption.
 // No inline styles anywhere (the site CSP allows style files only); GSAP writes through the CSSOM.
 
-const W = 1920;
+export const W = 1920;
 const H = 1080;
-const DECKS = {
+export const DECKS = {
   states: () => import('./decks/states.js'),
   heuristics: () => import('./decks/heuristics.js'),
 };
@@ -77,7 +77,7 @@ function kindOf(el, cs) {
     || (parseFloat(cs.borderTopWidth) >= 1 && cs.borderTopStyle !== 'none' && el.children.length)) return 'card';
   return 'up';
 }
-function plan(slide) {
+export function plan(slide) {
   const sec = slide.querySelector('section');
   const units = [], ambient = [];
   const walk = (el, depth) => {
@@ -101,7 +101,7 @@ function textNodes(root) {
   while (w.nextNode()) if (w.currentNode.nodeValue.trim()) out.push(w.currentNode);
   return out;
 }
-function splitWords(el) {
+export function splitWords(el) {
   textNodes(el).forEach(n => {
     const frag = document.createDocumentFragment();
     n.nodeValue.split(/(\s+)/).forEach(part => {
@@ -115,7 +115,7 @@ function splitWords(el) {
   });
   return [...el.querySelectorAll('.w')];
 }
-function prepCounter(el) {
+export function prepCounter(el) {
   const tn = textNodes(el).find(n => /\d/.test(n.nodeValue)); if (!tn) return null;
   const m = tn.nodeValue.match(/^(\s*)(\d[\d,]*)(.*)$/s); if (!m || /^\.\d/.test(m[3])) return null;
   const span = document.createElement('span'); span.className = 'cnt'; span.textContent = m[2];
@@ -126,7 +126,7 @@ function prepCounter(el) {
   span.style.display = 'inline-block'; span.style.minWidth = span.offsetWidth + 'px';
   return { span, target: Number(m[2].replace(/,/g, '')), comma: m[2].includes(','), pad: /^0\d/.test(m[2]) ? m[2].length : 0 };
 }
-function entrance(gsap, p, part) {
+export function entrance(gsap, p, part) {
   const tl = gsap.timeline({ paused: true });
   const step = Math.min(0.085, 1.5 / Math.max(1, p.units.length));
   p.units.forEach((u, order) => {

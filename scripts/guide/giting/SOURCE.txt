@@ -1,0 +1,1 @@
+Source: https://github.com/hanmariyang/giting-skills (plugins/ui-menu) commit 60b4365c81c8d288bed22280bcc38e7b89c08f82, fetched 2026-11-16. MIT License, see LICENSE.

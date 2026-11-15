@@ -82,7 +82,8 @@ def metadata():
                 check(False, f"{page}: JSON-LD parses ({e})")
         check(bool(graph), f"{page}: JSON-LD types {[g['@type'] for g in graph]}")
         faq = [g for g in graph if g["@type"] == "FAQPage"]
-        visible = re.findall(r"<summary>(.+?)</summary>", html)
+        faq_html = re.search(r'<section [^>]*id="faq".*?</section>', html, re.S)  # other <details> (cards) are not FAQ
+        visible = re.findall(r"<summary>(.+?)</summary>", faq_html[0] if faq_html else html)
         schema_q = [q["name"] for f in faq for q in f["mainEntity"]]
         check(visible == schema_q, f"{page}: FAQPage questions match visible FAQ ({len(schema_q)})")
         for g in graph:
@@ -109,7 +110,7 @@ def local(apps):
         check("/assets/consent.js" in scripts and "googletagmanager" not in html,
               f"{page}: loads consent.js, no direct Google tag ({scripts})")
         check('href="/privacy/"' in html and "data-consent-open" in html, f"{page}: privacy link and cookie settings button")
-    for js in [*(ROOT / "assets").glob("*.js"), *(ROOT / "uiux").glob("*.js")]:
+    for js in [*(ROOT / "assets").glob("*.js"), *(ROOT / "uiux").glob("*.js"), *(ROOT / "uiux/guide").glob("*.js")]:
         for imp in re.findall(r"(?:from |import\()'((?:\./|/)[^']+)'", js.read_text(encoding="utf-8")):
             target = ROOT / imp.lstrip("/") if imp.startswith("/") else js.parent / imp
             check(target.is_file(), f"{js.relative_to(ROOT).as_posix()}: import {imp} exists")
@@ -157,6 +158,46 @@ def uiux():
     ids = set(re.findall(r'\sid="([\w-]+)"', html))
     missing = [t["name"] for t in terms if t["url"].split("#")[1] not in ids]
     check(len(terms) == html.count("data-term=") and not missing, f"uiux: {len(terms)} DefinedTerms, all anchors exist ({missing})")
+    guide(html, ids)
+
+
+def generated(path):
+    """the JSON value of a generated `export default …;` module"""
+    src = (ROOT / path).read_text(encoding="utf-8")
+    return json.loads(src[src.index("export default ") + 15:].rstrip().removesuffix(";"))
+
+
+def guide(html, ids):
+    """/uiux/ UI 부품 사전: every item of the vendored Giting UI menu has a card, a live demo with its own motion,
+    and search entries whose links land on the page; the demos carry no inline code (CSP)."""
+    menu = json.loads((ROOT / "scripts/guide/giting/menu.json").read_text(encoding="utf-8"))
+    want = {f"ui-{i['id']}" for i in menu["items"]} | {f"ui-{r['id']}" for r in menu["recipes"]}
+    cards = re.findall(r'<article class="ui-card" id="(ui-[\w-]+)"', html)
+    per_cat = {}
+    for i in menu["items"]:
+        per_cat[i["category"]] = per_cat.get(i["category"], 0) + 1
+    check(len(menu["items"]) == 132 and len(menu["recipes"]) == 8 and len(per_cat) == 11,
+          f"uiux guide: menu.json has 132 items in 11 categories + 8 recipes ({len(menu['items'])}, {len(per_cat)}, {len(menu['recipes'])})")
+    check(set(cards) == want and len(cards) == len(want), f"uiux guide: {len(cards)} cards = menu items + recipes ({sorted(want ^ set(cards))[:5]})")
+    demos = generated("uiux/guide/demos.js")
+    hosts = re.findall(r'class="demo-host" data-c="([\w-]+)"', html)
+    check(sorted(hosts) == sorted(demos) and len(hosts) == len(want), f"uiux guide: {len(hosts)} demo hosts, each with a demo")
+    moving = [k for k, d in demos.items() if any(s[0] != "wait" for s in d["s"])]
+    check(len(moving) == len(demos), f"uiux guide: every demo moves ({len(demos) - len(moving)} wait-only)")
+    seen = {}
+    for k, d in demos.items():
+        seen.setdefault(json.dumps([d["s"], d["h"]], ensure_ascii=False), []).append(k)
+    dup = [v for v in seen.values() if len(v) > 1]
+    check(not dup, f"uiux guide: no two items share the same demo ({dup[:3]})")
+    inline = [k for k, d in demos.items() if re.search(r'\sstyle=|<script|<style|\son[a-z]+=|<iframe|javascript:', d["h"], re.I)]
+    check(not inline, f"uiux guide: demo markup has no inline style/script/handler ({inline[:5]})")
+    entries = generated("uiux/guide/index.js")
+    dead = [e["href"] for e in entries for h in [e["href"], e.get("more")] if h and h.split("#")[1] not in ids]
+    dead += [r for e in entries for r in e.get("related", []) if r not in ids]
+    check(not dead, f"uiux guide: {len(entries)} search entries, every link and related id exists ({dead[:5]})")
+    lic = (ROOT / "uiux/guide/LICENSE-giting-ui-menu.txt").read_text(encoding="utf-8")
+    check("MIT License" in lic and "Copyright (c) 2026 Giting (hanmariyang)" in lic and 'href="/uiux/guide/LICENSE-giting-ui-menu.txt"' in html,
+          "uiux guide: Giting MIT license text shipped and linked")
 
 
 def services():
@@ -190,7 +231,8 @@ def deployed(base):
     for ref in ["/assets/style.css", "/assets/site.js", "/assets/analytics.js", "/assets/consent.js", "/assets/icons/ohmyzip.png",
                 "/assets/og/home.png", "/robots.txt", "/sitemap.xml", "/llms.txt",
                 "/uiux/uiux.css", "/uiux/uiux.js", "/uiux/hero.js", "/uiux/decks/deck.css", "/uiux/decks/states.js",
-                "/uiux/decks/heuristics.js", "/uiux/vendor/gsap.min.js"]:
+                "/uiux/decks/heuristics.js", "/uiux/vendor/gsap.min.js",
+                *("/" + p.relative_to(ROOT).as_posix() for p in sorted((ROOT / "uiux/guide").iterdir()))]:
         status, body = request(base.rstrip("/") + ref)
         check(status == 200 and body == (ROOT / ref.lstrip("/")).read_bytes(), f"{ref} -> {status}, bytes match repo")
     status, _ = request(base.rstrip("/") + "/no-such-page-check")

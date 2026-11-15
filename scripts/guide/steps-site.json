@@ -1,0 +1,10 @@
+{
+  "_doc": "servi 가 원본 자동 시연(demo-steps.json)을 대신해 쓰는 단계. 원본 단계가 다른 항목과 같아 고유한 특징이 드러나지 않던 항목만 둔다. 동작은 uiux/guide/behaviors-c.js.",
+  "helper-text": [["wait", 500], ["mark", "small", "헬퍼 텍스트", 1400], ["focus", "input"], ["clear", "input"], ["type", "input", "abc12345"], ["wait", 900], ["blur"], ["wait", 400]],
+  "validation": [["wait", 500], ["mark", ".err", "형식 검사 결과", 1300], ["focus", "input"], ["clear", "input"], ["type", "input", "jiwoo@gmail.com"], ["wait", 1300], ["blur"]],
+  "field-error": [["wait", 500], ["mark", ".err", "칸 바로 아래 오류", 1300], ["focus", "input"], ["type", "input", "34-5678"], ["wait", 1300], ["blur"]],
+  "state-error": [["wait", 500], ["focus", "input"], ["clear", "input"], ["type", "input", "jiwoo@"], ["blur"], ["wait", 1400], ["focus", "input"], ["type", "input", "gmail.com"], ["blur"], ["wait", 1200]],
+  "required": [["wait", 500], ["mark", "label i", "필수 표시", 1200], ["focus", "input"], ["wait", 400], ["blur"], ["wait", 1500], ["focus", "input"], ["type", "input", "이지우"], ["blur"], ["wait", 900]],
+  "hero": [["wait", 500], ["mark", "h1", "큰 제목", 1100], ["mark", "p", "한 줄 설명", 900], ["hover", "button", 900], ["mark", "section", "히어로 = 첫 화면 전체", 1300]],
+  "code-block": [["wait", 500], ["mark", "pre", "고정폭 글꼴 코드", 1200], ["tap", ".bar2 button"], ["wait", 1300]]
+}
