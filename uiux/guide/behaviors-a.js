@@ -360,17 +360,25 @@ export default {
     const fl = stage.querySelector('#fl');
     const pv = stage.querySelector('#pv2');
     const bar = stage.querySelector('[role="progressbar"]');
+    const label = stage.querySelector('.top2 span');
+    const note = stage.querySelector('.pr2 small');
     if (!fl || !pv) return;
     if (bar) { bar.setAttribute('aria-valuemin', '0'); bar.setAttribute('aria-valuemax', '100'); }
+    // the note follows the value: 68% = about 12 s left (the original's starting pair), 100% = done
     const set = v => {
       fl.style.width = v + '%';
       pv.textContent = v + '%';
       if (bar) bar.setAttribute('aria-valuenow', String(v));
+      if (label) label.textContent = v >= 100 ? '업로드 완료' : '업로드 중';
+      if (note) note.textContent = v >= 100 ? '모두 올렸어요' : `약 ${Math.max(1, Math.round((100 - v) * 0.375))}초 남았어요`;
     };
-    if (ctx.reduced) { set(100); return; }
     let v = 68;
+    set(v);
+    // advance only while the demo plays: paused, reduced motion (until 시연 보기) or taken over = no motion
+    const host = stage.getRootNode().host;
     const t = setInterval(() => {
       if (ctx.signal.aborted) { clearInterval(t); return; }
+      if (!host || host.dataset.auto !== '1') return;
       v = v >= 100 ? 20 : v + 4;
       set(v);
     }, 700);
