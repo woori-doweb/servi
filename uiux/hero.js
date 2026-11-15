@@ -3,6 +3,9 @@
 // 1920×1080 design canvas. The entrance and transition rules are ported from the decks' runtime/player.js;
 // the full-page HUD is replaced by page controls, and the speaker notes become a readable caption.
 // No inline styles anywhere (the site CSP allows style files only); GSAP writes through the CSSOM.
+// The slide's own endless motion (CSS loops, GSAP ambient drift) runs only while autoplay is on, the player is on
+// screen and the tab is visible; paused, it holds where it is.
+import { watchLoops } from './guide/loops.js';
 
 export const W = 1920;
 const H = 1080;
@@ -196,6 +199,7 @@ export function createHero(root) {
   const tabs = [...root.querySelectorAll('[role="tab"][data-deck]')];
   const panel = $('[role="tabpanel"]');
   const shadow = host.attachShadow({ mode: 'open' });
+  watchLoops(shadow);
 
   let deck = null;      // { name, meta, slides, plans, built }
   let i = 0;
@@ -276,7 +280,7 @@ export function createHero(root) {
     const replay = kind !== 'back';
     if (replay) ent.pause(0); else ent.progress(1).pause();
     oldEl.classList.remove('on'); oldEl.classList.add('leaving'); newEl.classList.add('on');
-    setLoops(n, true);
+    setLoops(n, moving());
     const edge = shadow.querySelector('.edge');
     const T = gsap.timeline({ onComplete: () => {
       oldEl.classList.remove('leaving'); setLoops(from, false);
@@ -322,7 +326,14 @@ export function createHero(root) {
     return Math.max(7, Math.min(16, 2 + notes * 0.06)) * 1000;
   }
   function running() { return playing && visible && !hold && !document.hidden && deck; }
+  function moving() { return !!(playing && visible && !document.hidden && deck); }
+  function syncMotion() {
+    const on = moving();
+    shadow.querySelector('.world')?.classList.toggle('held', !on);
+    if (deck && deck.plans.length) setLoops(i, on);
+  }
   function schedule() {
+    syncMotion();
     clearTimeout(timer);
     if (running()) timer = setTimeout(() => go(i + 1), dwell());
   }
@@ -374,7 +385,7 @@ export function createHero(root) {
     deck.slides[i].classList.add('on');
     if (!staticMode()) {
       prep();
-      setLoops(i, true);
+      setLoops(i, moving());
       gsap.fromTo(deck.slides[i], { opacity: 0 }, { opacity: 1, duration: 0.6, clearProps: 'opacity' });
       build(i).play(0);
     }

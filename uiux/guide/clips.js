@@ -1,12 +1,13 @@
 // UI/UX 팁 — slide clips: the matching slide of the motion decks plays inside its card, without pressing anything.
 // One slide per clip, rendered in a shadow root with the deck styles; its entrance animation replays while the
-// clip is on screen and stops when it leaves. Reduced motion: the finished slide, no animation.
+// clip is on screen and stops when it leaves; the slide's endless loops are held whenever the clip is not playing on
+// screen. Reduced motion: the finished slide, no animation.
 import { W, DECKS, plan, splitWords, prepCounter, entrance } from '../hero.js';
+import { watchLoops } from './loops.js';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const decks = {};
 const loadDeck = name => (decks[name] ||= DECKS[name]().then(m => m.default));
-let allOn = !reduced.matches;
 const clips = new Set();
 
 class Clip {
@@ -16,7 +17,7 @@ class Clip {
     this.n = Number(this.n);
     this.host = fig.querySelector('.clip-host');
     this.btn = fig.querySelector('[data-clip-toggle]');
-    this.playing = allOn;
+    this.playing = !reduced.matches;
     this.visible = false;
     this.tl = null;
     this.timer = null;
@@ -34,6 +35,8 @@ class Clip {
     await Promise.all([...sh.querySelectorAll('link')].map(l => (l.sheet ? null : new Promise(r => { l.onload = r; l.onerror = r; }))));
     try { await document.fonts.ready; } catch (e) { /* optional */ }
     this.world = sh.querySelector('.world');
+    this.world.classList.add('held');
+    watchLoops(sh);
     this.slide = sh.querySelector('.slide');
     this.slide.classList.add('on');
     const fit = () => { this.world.style.transform = `scale(${this.host.clientWidth / W})`; };
@@ -58,8 +61,10 @@ class Clip {
   later(ms) { clearTimeout(this.timer); this.timer = setTimeout(() => this.kick(true), ms); }
 
   kick(replay = false) {
+    const live = this.playing && this.visible && !document.hidden;
+    this.world?.classList.toggle('held', !live);
     if (!this.tl) return;
-    if (this.playing && this.visible && !document.hidden) {
+    if (live) {
       if (replay || this.tl.progress() === 1 || this.tl.progress() === 0) this.tl.play(0);
       else this.tl.resume();
     } else {
@@ -91,9 +96,4 @@ export function initClips(figs) {
   }), { rootMargin: '500px 0px' });
   figs.forEach(f => near.observe(f));
   document.addEventListener('visibilitychange', () => clips.forEach(c => c.kick()));
-}
-
-export function setAllClips(on) {
-  allOn = on;
-  clips.forEach(c => c.set(on));
 }

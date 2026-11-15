@@ -77,11 +77,13 @@ export default {
       return;
     }
     rafLoop(ctx, (now) => {
-      if (now - lastMove > 1500) {
+      // the idle orbit belongs to the auto demo; paused, off screen or taken over, the dot only follows real input
+      if (now - lastMove > 1500 && ctx.auto()) {
         const a = (now - t0) / 1100, w = st.clientWidth, h = st.clientHeight;
         tx = w / 2 + Math.sin(a) * w * 0.3;
         ty = h / 2 + Math.sin(a * 2) * h * 0.22;
       }
+      if (Math.abs(tx - x) + Math.abs(ty - y) < 0.2) return;
       x += (tx - x) * 0.12; y += (ty - y) * 0.12;
       place();
     });
@@ -192,6 +194,11 @@ export default {
     // Ghost cursor orbit while the real pointer is idle. The ghost is absolutely positioned in the stage.
     rafLoop(ctx, (now) => {
       if (now - lastMove <= 1500) return;
+      // the ghost orbit belongs to the auto demo; otherwise the button rests until a real pointer comes near
+      if (!ctx.auto()) {
+        if (gh.style.display !== 'none') { gh.style.display = 'none'; dx = dy = 0; mg.style.transform = ''; }
+        return;
+      }
       const a = (now - t0) / 900;
       const lx = stage.scrollLeft + stage.clientWidth / 2 + Math.cos(a) * 130;
       const ly = stage.scrollTop + stage.clientHeight / 2 - 12 + Math.sin(a) * 40;
@@ -262,7 +269,8 @@ export default {
       clearInterval(tm);
       clearTimeout(outTimer);
       ld.classList.remove('out');
-      if (ctx.reduced) { set(100); finish(); return; }
+      // not live (paused, off screen, reduced motion): the finished page, without replaying the loader
+      if (ctx.reduced || !ctx.live()) { set(100); finish(); return; }
       let p = 0;
       set(0);
       tm = setInterval(() => {
@@ -339,6 +347,12 @@ export default {
     const later = timeouts(ctx);
     let wi = 0, ci = 0, del = false;
     const tick = () => {
+      // paused or off screen: hold the current text; an empty slot shows the whole first word
+      if (!ctx.live()) {
+        if (ci === 0 && !del) { ci = W[wi].length; del = true; el.textContent = W[wi]; }
+        later(tick, 300);
+        return;
+      }
       const w = W[wi];
       ci += del ? -1 : 1;
       el.textContent = w.slice(0, ci);

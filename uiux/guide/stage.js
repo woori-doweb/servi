@@ -2,6 +2,9 @@
 // The auto demo moves a drawn cursor and replays steps (tap, hover, type, scroll, …) on the live markup, in a loop,
 // only while the stage is on screen and nobody is using it. Real pointer/keyboard input takes over at once.
 // The auto demo never moves the page's focus or scroll position.
+// A stage is live while it is on screen in a visible tab and either its auto demo runs or the user took it over
+// (not under reduced motion); endless animations and timed loops in the demo run only while it is live.
+import { watchLoops } from './loops.js';
 
 const CSS_HREF = '/uiux/guide/demos.css';
 const CURSOR_SVG = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 1.5l12 7.2-5.3 1.2-2.6 5.1z" fill="#17171b" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>';
@@ -59,6 +62,8 @@ export class Stage {
     link.rel = 'stylesheet'; link.href = CSS_HREF;
     this.shadow.appendChild(link);
     this.ready = link.sheet ? Promise.resolve() : new Promise(r => { link.onload = r; link.onerror = r; });
+    this.driving = false;              // the stage itself is dispatching (el.click() fires trusted input/change)
+    watchLoops(this.shadow);
     this.render();
     this.wire();
     this.onState(this);
@@ -84,16 +89,19 @@ export class Stage {
     if (this.stage) this.stage.replaceWith(stage); else this.shadow.appendChild(stage);
     this.stage = stage;
     this.cursor = null;
-    try { this.behavior?.(stage, { signal: this.ctl.signal, reduced: reduced.matches }); } catch (e) { /* a broken demo must not break the page */ }
+    const ctx = { signal: this.ctl.signal, reduced: reduced.matches, live: () => this.live, auto: () => this.auto };
+    try { this.behavior?.(stage, ctx); } catch (e) { /* a broken demo must not break the page */ }
+    this.syncLive();
   }
 
   wire() {
     const h = this.host;
     const takeover = e => {
-      if (!e.isTrusted || this.taken) return;
+      if (!e.isTrusted || this.taken || this.driving) return;
       if (e.type === 'keydown' && ['Tab', 'Shift', 'Alt', 'Control', 'Meta'].includes(e.key)) return;
       this.taken = true;
       this.stop(true);
+      this.syncLive();
       this.onState(this);
     };
     // a tap, typing or dragging takes over; scrolling the page past a demo (wheel, touch) does not
@@ -102,16 +110,22 @@ export class Stage {
     h.addEventListener('pointerleave', () => { this.hold = false; });
     h.addEventListener('focusin', () => { this.hold = true; });
     h.addEventListener('focusout', () => { this.hold = h.matches(':hover'); });
-    this.io = new IntersectionObserver(([e]) => { this.visible = e.isIntersecting; this.kick(); }, { threshold: 0.4 });
+    this.io = new IntersectionObserver(([e]) => { this.visible = e.isIntersecting; this.syncLive(); this.kick(); }, { threshold: 0.4 });
     this.io.observe(h);
+    document.addEventListener('visibilitychange', () => this.syncLive());
   }
 
   get running() { return this.playing && !this.taken; }
+  // the auto demo is (or would be) playing right now
+  get auto() { return this.running && this.visible && !document.hidden; }
+  get live() { return this.visible && !document.hidden && (this.running || (this.taken && !reduced.matches)); }
+  syncLive() { this.host.dataset.live = this.live ? '1' : '0'; }
 
   setPlaying(on) {
     this.playing = on;
     if (on && this.taken) { this.taken = false; this.render(); }
     if (!on) this.stop(false);
+    this.syncLive();
     this.kick();
     this.onState(this);
   }
@@ -189,6 +203,12 @@ export class Stage {
   clearSim() { this.stage.querySelectorAll('.uim-hover, .uim-active, .uim-focus').forEach(n => n.classList.remove('uim-hover', 'uim-active', 'uim-focus')); }
   clearMarks() { this.stage?.querySelectorAll('.uim-mark').forEach(m => m.remove()); }
 
+  // a checkbox/radio click() fires trusted input/change events; they are the demo's, not the user's
+  click(el) {
+    this.driving = true;
+    try { el.click(); } finally { this.driving = false; }
+  }
+
   fire(el, type, p, Ctor = MouseEvent, extra = {}) {
     el.dispatchEvent(new Ctor(type, { bubbles: !/enter|leave/.test(type), cancelable: true, composed: true, clientX: p?.cx, clientY: p?.cy, ...extra }));
   }
@@ -204,7 +224,7 @@ export class Stage {
         await this.wait(140, my);
         this.cursor.classList.remove('down'); this.chain(el, 'uim-active', false);
         ['pointerup', 'mouseup'].forEach(t => this.fire(el, t, p, t.startsWith('pointer') ? PointerEvent : MouseEvent));
-        el.click();
+        this.click(el);
         return this.wait(80, my);
       }
       case 'hover': {
@@ -223,7 +243,7 @@ export class Stage {
         await this.wait(b || 600, my);
         this.cursor.classList.remove('down'); this.chain(el, 'uim-active', false); this.chain(el, 'uim-hover', false);
         ['pointerup', 'mouseup'].forEach(t => this.fire(el, t, p, t.startsWith('pointer') ? PointerEvent : MouseEvent));
-        el.click();
+        this.click(el);
         return;
       }
       case 'focus': this.clearFocus(); el.classList.add('uim-focus'); this.fire(el, 'focus', null, FocusEvent); this.fire(el, 'focusin', null, FocusEvent); return this.wait(120, my);

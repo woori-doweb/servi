@@ -97,6 +97,8 @@ dialog[open]{position:absolute;inset:0;margin:auto;height:fit-content;max-height
   padding:4px 7px;border-radius:5px;white-space:nowrap}
 .uim-mark.below b{top:auto;bottom:-22px}
 @media (prefers-reduced-motion:reduce){.uim-cursor{transition:none}}
+/* endless animations stand still while the demo is not live (paused, off screen, hidden tab, reduced motion) — loops.js */
+:host([data-live="0"]) [data-uim-loop],:host([data-live="0"]) [data-uim-loop]::before,:host([data-live="0"]) [data-uim-loop]::after{animation-play-state:paused!important}
 /* live checks of behaviors-c.js (servi) */
 .uim-ok input{border-color:#13B05A!important;background:#fff!important}
 .uim-bad input{border-color:#d64224!important;background:#fdf5f3!important}
@@ -143,8 +145,12 @@ def scope_selector(sel, cid):
 def convert_css(css, cid):
     """Scope a component stylesheet to its host, rename keyframes, and keep demos inside the stage."""
     names = re.findall(r"@keyframes\s+([\w-]+)", css)
-    for name in names:
-        css = re.sub(rf"(?<![\w-]){re.escape(name)}(?![\w-])", f"{cid}--{name}", css)
+    if names:
+        # rename only the keyframes and their uses in animation values; a class may share the name (.mq / @keyframes mq)
+        alt = "|".join(re.escape(n) for n in names)
+        word = re.compile(rf"(?<![\w-])({alt})(?![\w-])")
+        css = re.sub(rf"(@keyframes\s+)({alt})(?![\w-])", rf"\g<1>{cid}--\g<2>", css)
+        css = re.sub(r"(animation(?:-name)?\s*:)([^;}]*)", lambda m: m[1] + word.sub(rf"{cid}--\g<1>", m[2]), css)
     css = re.sub(r"position\s*:\s*fixed", "position:absolute", css)
     css = re.sub(r"(\d*\.?\d+)d?vh", lambda m: f"calc(var(--stage-h) * {float(m[1]) / 100:g})", css)
     out = []

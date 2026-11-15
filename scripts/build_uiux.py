@@ -39,6 +39,8 @@ PLAYER_CSS = """
 .wm{display:inline-block;overflow:hidden;vertical-align:bottom;padding:0 .03em .14em;margin:0 -.03em -.14em}
 .w{display:inline-block;will-change:transform}
 .edge{position:absolute;top:0;bottom:0;left:-3px;width:6px;z-index:20;visibility:hidden;pointer-events:none;background:#fff;box-shadow:0 0 30px 8px rgba(255,255,255,.75),0 0 110px 34px rgba(var(--accent-rgb),.6)}
+/* endless slide loops stand still while the player/clip is paused, off screen or in a hidden tab (uiux/guide/loops.js) */
+.world.held [data-uim-loop],.world.held [data-uim-loop]:before,.world.held [data-uim-loop]:after{animation-play-state:paused!important}
 """
 
 
