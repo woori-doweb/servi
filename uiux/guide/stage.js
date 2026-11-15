@@ -219,16 +219,19 @@ export class Stage {
       case 'wait': return this.wait(a, my);
       case 'tap': {
         const p = await this.moveTo(el, my);
+        if (my !== this.token) return; // the user took over on the way: never act for them
         this.cursor.classList.add('down'); this.chain(el, 'uim-active', true);
         ['pointerdown', 'mousedown'].forEach(t => this.fire(el, t, p, t.startsWith('pointer') ? PointerEvent : MouseEvent));
         await this.wait(140, my);
         this.cursor.classList.remove('down'); this.chain(el, 'uim-active', false);
+        if (my !== this.token) return;
         ['pointerup', 'mouseup'].forEach(t => this.fire(el, t, p, t.startsWith('pointer') ? PointerEvent : MouseEvent));
         this.click(el);
         return this.wait(80, my);
       }
       case 'hover': {
         const p = await this.moveTo(el, my);
+        if (my !== this.token) return;
         this.chain(el, 'uim-hover', true);
         ['pointerover', 'pointerenter', 'mouseover', 'mouseenter', 'mousemove'].forEach(t => this.fire(el, t, p, t.startsWith('pointer') ? PointerEvent : MouseEvent));
         await this.wait(b || 900, my);
@@ -238,10 +241,12 @@ export class Stage {
       }
       case 'press': {
         const p = await this.moveTo(el, my);
+        if (my !== this.token) return;
         this.cursor.classList.add('down'); this.chain(el, 'uim-active', true); this.chain(el, 'uim-hover', true);
         ['pointerdown', 'mousedown'].forEach(t => this.fire(el, t, p, t.startsWith('pointer') ? PointerEvent : MouseEvent));
         await this.wait(b || 600, my);
         this.cursor.classList.remove('down'); this.chain(el, 'uim-active', false); this.chain(el, 'uim-hover', false);
+        if (my !== this.token) return;
         ['pointerup', 'mouseup'].forEach(t => this.fire(el, t, p, t.startsWith('pointer') ? PointerEvent : MouseEvent));
         this.click(el);
         return;
@@ -250,6 +255,7 @@ export class Stage {
       case 'blur': this.clearFocus(); return;
       case 'type': {
         await this.moveTo(el, my);
+        if (my !== this.token) return;
         this.clearFocus(); el.classList.add('uim-focus');
         for (const ch of String(b)) {
           if (my !== this.token) return;
@@ -257,7 +263,7 @@ export class Stage {
           el.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true, data: ch, inputType: 'insertText' }));
           await this.wait(110, my);
         }
-        el.dispatchEvent(new Event('change', { bubbles: true }));
+        if (my === this.token) el.dispatchEvent(new Event('change', { bubbles: true }));
         return;
       }
       case 'clear': el.value = ''; el.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true, inputType: 'deleteContentBackward' })); return;
@@ -268,6 +274,7 @@ export class Stage {
       }
       case 'set': {
         await this.moveTo(el, my, el.type === 'range' ? (Number(b) - (el.min || 0)) / ((el.max || 100) - (el.min || 0)) : undefined);
+        if (my !== this.token) return;
         el.value = b;
         el.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
         el.dispatchEvent(new Event('change', { bubbles: true }));
@@ -282,9 +289,11 @@ export class Stage {
         const to = this.q(b);
         const dt = new DataTransfer();
         const p = await this.moveTo(el, my);
+        if (my !== this.token) return;
         this.cursor.classList.add('down');
         this.fire(el, 'dragstart', p, DragEvent, { dataTransfer: dt });
         const p2 = await this.moveTo(to, my);
+        if (my !== this.token) { this.fire(el, 'dragend', p2, DragEvent, { dataTransfer: dt }); this.cursor.classList.remove('down'); return; }
         for (const t of ['dragenter', 'dragover', 'drop']) this.fire(to, t, p2, DragEvent, { dataTransfer: dt, bubbles: true });
         this.fire(el, 'dragend', p2, DragEvent, { dataTransfer: dt });
         this.cursor.classList.remove('down');
@@ -308,6 +317,7 @@ export class Stage {
       case 'mark': {
         scrollInside(el);
         await this.wait(250, my);
+        if (my !== this.token) return;
         const s = this.stage.getBoundingClientRect(), r = el.getBoundingClientRect();
         const m = document.createElement('div');
         m.className = 'uim-mark';
