@@ -519,6 +519,30 @@ table.eval, .judge table { width: 100%; border-collapse: collapse; font-size: 13
   .state, .hcard, .law, .tool, .block, .scr-panel, .btn4, .handoff, .judge { padding: 16px; }
   .gray-demo { grid-template-columns: 1fr; }
 }
+/* ---------- wide desktop (1224px+) ----------
+   Content box grows from the old 1064px to at most 1280px (padding excluded) with 80px side gutters, so at 1920 each side
+   keeps 320px. 1224 = 1064 + 2 x 80: below it nothing changes; above it the width grows continuously. 80px keeps the
+   helper button (16px + 56px) out of the content. Everything below 1224px, tablets and phones included, is untouched. */
+@media (min-width: 1224px) {
+  body.uiux .wrap { max-width: 1440px; padding-left: 80px; padding-right: 80px; }
+  /* hero: the 16:9 deck takes the width, but never so much that its controls fall below the first screen; never smaller than before */
+  .player-panel { grid-template-columns: minmax(0, min(calc(100% - 360px), max(704px, calc((100svh - 540px) * 16 / 9)))) minmax(340px, 1fr); }
+  /* auto-fill grids would open a 5th column for 4 or 8 items, or leave 1 of 21 in the last row */
+  .concepts, .nums, .grid8 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .glossary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* heuristics: slide beside its text instead of a full-width 16:9 block */
+  .js .hcard:has(> .clip:not(.failed)) { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); grid-template-rows: auto auto auto 1fr; column-gap: 28px; }
+  .js .hcard:has(> .clip:not(.failed)) > * { grid-column: 1 / -1; }
+  .js .hcard:has(> .clip:not(.failed)) > .clip { grid-column: 1; grid-row: 2 / 5; margin: 0; }
+  .js .hcard:has(> .clip:not(.failed)) > .lead { grid-column: 2; grid-row: 2; }
+  .js .hcard:has(> .clip:not(.failed)) > .daily { grid-column: 2; grid-row: 3; }
+  /* long lines: running text stays at 40em (about 50 characters with spaces) however wide the box gets */
+  .uiux main :is(.note, .credit, .src, .src-note, .point, .cite-line, .callout p, .faq p), .src-list { max-width: 40em; }
+  .callout { width: fit-content; }
+  /* all 12 table-of-contents links fit from 1280px on */
+  .toc-links a { padding: 0 8px; }
+}
+@media (min-width: 1440px) { .search { width: 260px; } }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .uiux *, .uiux *::before, .uiux *::after { transition: none !important; animation: none !important; }
