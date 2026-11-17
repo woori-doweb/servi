@@ -46,7 +46,7 @@ nav.site .wrap { display: flex; align-items: center; justify-content: space-betw
 .nav-links { display: flex; gap: 22px; align-items: center; }
 .nav-links a { font-size: 14px; font-weight: 500; color: var(--ink-soft); text-decoration: none; }
 .nav-links a:hover { color: var(--accent); }
-@media (max-width: 640px) { .nav-links .hide-mobile { display: none; } .nav-links { gap: 14px; } }
+@media (max-width: 640px) { .nav-links .hide-mobile { display: none; } .nav-links { gap: 12px; } }
 
 /* Hero */
 .hero { padding: 84px 0 60px; text-align: center; border-bottom: 1px solid var(--rule); }

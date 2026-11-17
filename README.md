@@ -53,6 +53,13 @@ Do not edit `uiux/decks/` by hand; re-run the script. GSAP is under its Standard
 (`uiux/vendor/licenses/`, header kept). Glossary content, FAQ and the `DefinedTermSet` JSON-LD are in
 `uiux/index.html`; every `data-term` element must have an `id` (check_site verifies the anchors).
 
+## 이미지프롬프트 (/image-prompt/)
+
+`/image-prompt/` is not in this repository. It is a separate login-gated service (course students sign in with
+name and the last 4 phone digits) that the server proxies under the same host; its content must never be committed here.
+The pages only link to it from the nav (`이미지프롬프트`) and `robots.txt` disallows it. Do not add it to `sitemap.xml`
+or `llms.txt`; `scripts/check_site.py` skips it in the local link check and asserts every nav links it.
+
 ## Adding a product
 
 1. Copy an `<article class="card">` in `index.html`; set `data-cat` to `utility`, `program`, `service` or `solution`.

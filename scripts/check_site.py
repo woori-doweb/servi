@@ -3,7 +3,8 @@
   python -X utf8 scripts/check_site.py                  # local files + GitHub release lookup
   python -X utf8 scripts/check_site.py --base https://servi.im   # also check the deployed site
 
-Local: every root-relative href/src exists, every sitemap URL maps to a page, every
+Local: every root-relative href/src exists (except /image-prompt/, a gated service outside this repo), every page
+nav links /image-prompt/, every sitemap URL maps to a page, every
 data-download id is defined in assets/site.js, no banned third-party product names, every page
 loads the consent banner and links the privacy policy, GA loads only after consent.
 Metadata: each indexable page has title, description, canonical = its sitemap URL, an og:image
@@ -27,6 +28,7 @@ PAGES = ["index.html", "ohmyzip/index.html", "ohmypic/index.html", "dojang/index
 INDEXABLE = [p for p in PAGES if p != "404.html"]  # deployed byte compare
 META = [p for p in INDEXABLE if p != "privacy/index.html"]  # title/description/og/JSON-LD checks
 PRIVATE = ["dojang/index.html"]  # products whose source is not public
+GATED = "/image-prompt/"  # login-gated service on the same host, proxied by the server; not in this repo
 SERVICE_LINK = re.compile(r'href="(https://[a-z0-9-]+\.servi\.im/[^"]*)"')
 BANNED = re.compile(r"alsee|알씨|estsoft|altools|bandi|반디|winrar|winzip|7-zip|7zip|honeyview", re.I)
 
@@ -100,6 +102,8 @@ def local(apps):
     for page in PAGES:
         html = (ROOT / page).read_text(encoding="utf-8")
         for ref in re.findall(r'(?:href|src)="(/[^"#?]*)', html):
+            if ref == GATED:
+                continue
             path = ROOT / ref.lstrip("/")
             if ref.endswith("/"):
                 path = path / "index.html"
@@ -110,6 +114,9 @@ def local(apps):
         check("/assets/consent.js" in scripts and "googletagmanager" not in html,
               f"{page}: loads consent.js, no direct Google tag ({scripts})")
         check('href="/privacy/"' in html and "data-consent-open" in html, f"{page}: privacy link and cookie settings button")
+        nav = re.search(r'<div class="nav-links">(.*?)</div>', html, re.S)
+        if nav:
+            check(f'<a href="{GATED}">이미지프롬프트</a>' in nav[1], f"{page}: nav links {GATED} (이미지프롬프트, not hidden on mobile)")
     for js in [*(ROOT / "assets").glob("*.js"), *(ROOT / "uiux").glob("*.js"), *(ROOT / "uiux/guide").glob("*.js")]:
         for imp in re.findall(r"(?:from |import\()'((?:\./|/)[^']+)'", js.read_text(encoding="utf-8")):
             target = ROOT / imp.lstrip("/") if imp.startswith("/") else js.parent / imp

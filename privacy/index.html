@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>개인정보처리방침 | servi</title>
-  <meta name="description" content="servi.im이 방문 통계(Google 애널리틱스), 서버 접속 기록, 이메일 문의로 처리하는 정보와 보유 기간, 쿠키 동의와 철회 방법, 국외 이전, 문의처를 안내합니다.">
+  <meta name="description" content="servi.im이 방문 통계(Google 애널리틱스), 서버 접속 기록, 이메일 문의, 이미지프롬프트 수강생 확인으로 처리하는 정보와 보유 기간, 쿠키 동의와 철회 방법, 국외 이전, 문의처를 안내합니다.">
   <link rel="canonical" href="https://servi.im/privacy/">
   <meta property="og:site_name" content="servi">
   <meta property="og:title" content="개인정보처리방침 | servi">
@@ -27,6 +27,7 @@
       <a class="logo" href="/">servi<em>.</em>im</a>
       <div class="nav-links">
         <a href="/#products">제품</a>
+        <a href="/image-prompt/">이미지프롬프트</a>
       </div>
     </div>
   </nav>
@@ -36,7 +37,7 @@
       <div>
         <p class="eyebrow">Privacy</p>
         <h1>개인정보처리방침</h1>
-        <p class="sub">servi.im은 회원가입과 입력 양식이 없어 사이트에서 이름이나 이메일을 입력받지 않습니다. 이메일로 문의하면 답변에 필요한 만큼만 처리하고, 방문 통계는 동의한 경우에만 수집합니다.</p>
+        <p class="sub">servi.im은 회원가입이 없습니다. 이름을 입력받는 곳은 수강생만 쓰는 이미지프롬프트의 수강생 확인뿐이며, 입력값은 명단과 비교만 하고 저장하지 않습니다. 이메일로 문의하면 답변에 필요한 만큼만 처리하고, 방문 통계는 동의한 경우에만 수집합니다.</p>
       </div>
     </div>
   </header>
@@ -51,6 +52,7 @@
         <p><button type="button" class="btn ghost" data-consent-open>쿠키 설정 변경</button></p>
         <p>모든 페이지 아래쪽의 "쿠키 설정"에서도 언제든 동의하거나 철회할 수 있습니다. 철회하면 그 즉시 전송을 멈추고 이 사이트의 Google 애널리틱스 쿠키(<code class="inline">_ga</code>, <code class="inline">_ga_*</code>)를 지웁니다. 거부하거나 철회해도 사이트의 모든 기능을 그대로 쓸 수 있습니다.</p>
         <p>선택 내용은 이 브라우저의 로컬 저장소(<code class="inline">servi:consent</code>)에만 저장되며 운영자에게 전송되지 않습니다. 브라우저 데이터를 지우면 다시 묻습니다. <a href="/uiux/">UI/UX 팁</a>의 검수 체크리스트에서 체크한 항목도 같은 방식으로 이 브라우저(<code class="inline">servi:uiux:qa</code>)에만 저장됩니다.</p>
+        <p><a href="/image-prompt/">이미지프롬프트</a>에서 수강생 확인을 마치면 로그인을 유지하는 쿠키 <code class="inline">ip_gate</code>가 생깁니다. 수강생 확인에 꼭 필요한 쿠키라 동의를 묻지 않고 쿠키 설정과도 관계없으며, <code class="inline">/image-prompt/</code> 아래에서만 쓰입니다(3항).</p>
 
         <h2>2. 처리하는 개인정보와 목적</h2>
         <div class="table-scroll"><table>
@@ -72,7 +74,19 @@
             <td>이메일 문의 (보낸 경우에만)</td>
             <td>보낸 사람의 이메일 주소, 메일에 표시되거나 적힌 이름, 문의 내용과 첨부 파일</td>
             <td>문의 확인과 답변, 개인정보 관련 요청 처리</td>
-            <td>보관 기간을 아직 정하지 않았습니다. 정하면 이 방침에 적습니다. 그 전이라도 삭제를 요청하면 6항에 따라 처리합니다</td>
+            <td>보관 기간을 아직 정하지 않았습니다. 정하면 이 방침에 적습니다. 그 전이라도 삭제를 요청하면 7항에 따라 처리합니다</td>
+          </tr>
+          <tr>
+            <td>이미지프롬프트 수강생 확인 (들어갈 때만)</td>
+            <td>이름, 휴대폰 번호 뒤 4자리, 로그인 유지 쿠키(<code class="inline">ip_gate</code>), 로그인에 실패한 접속의 IP 주소</td>
+            <td>AI 업무 활용 과정 수강생 여부 확인, 로그인 유지, 반복 대입 방지</td>
+            <td>
+              <ul>
+                <li>이름과 번호: 저장하지 않음(명단과 비교만 함)</li>
+                <li>쿠키: 30일</li>
+                <li>로그인 실패 IP: 서버 메모리에 최대 10분</li>
+              </ul>
+            </td>
           </tr>
           <tr>
             <td>서버 접속 기록 (모든 방문)</td>
@@ -88,7 +102,17 @@
         </table></div>
         <p>운영자는 Google 애널리틱스의 광고 기능, Google 신호, 사용자 ID 기능을 쓰지 않으며 수집한 정보로 개인을 식별하려 하지 않습니다. Consent Mode의 광고 관련 항목(<code class="inline">ad_storage</code>, <code class="inline">ad_user_data</code>, <code class="inline">ad_personalization</code>)은 항상 거부 상태입니다.</p>
 
-        <h2>3. 처리 위탁과 국외 이전</h2>
+        <h2>3. 이미지프롬프트 수강생 확인</h2>
+        <p><a href="/image-prompt/">이미지프롬프트</a>(<code class="inline">/image-prompt/</code>)는 AI 업무 활용 과정 수강생만 볼 수 있어, 들어갈 때 수강생인지 확인합니다.</p>
+        <div class="table-scroll"><table>
+          <tr><th>입력 항목</th><td>이름, 휴대폰 번호 뒤 4자리</td></tr>
+          <tr><th>목적</th><td>AI 업무 활용 과정 수강생 여부 확인</td></tr>
+          <tr><th>처리 방법</th><td>입력값은 서버에 있는 수강생 명단과 비교하는 데만 쓰며 저장하거나 기록(로그)에 남기지 않습니다. 입력값은 주소(URL)에 실리지 않으므로 서버 접속 기록에도 남지 않습니다</td></tr>
+          <tr><th>로그인 유지 쿠키</th><td><code class="inline">ip_gate</code> (필수): 이름과 번호 원문 대신 이를 서버 비밀키로 변환한 값과 만료 시각을 서명해 담습니다. <code class="inline">/image-prompt/</code> 아래에서만 쓰이고 30일 뒤 만료되며, "나가기"를 누르면 바로 지웁니다. 서버에는 로그인 기록을 남기지 않습니다</td></tr>
+          <tr><th>로그인 실패 제한</th><td>반복 대입을 막기 위해 로그인에 실패한 접속의 IP 주소와 실패 시각을 서버 메모리에만 최대 10분 둡니다. 10분 안에 30번 실패하면 잠시 막습니다. 파일에 저장하지 않으며 서버를 다시 시작하면 사라집니다</td></tr>
+        </table></div>
+
+        <h2>4. 처리 위탁과 국외 이전</h2>
         <p>방문 통계에 동의하거나 이메일로 문의하면 아래와 같이 정보가 국외로 이전됩니다. 둘 다 하지 않으면 이전되지 않습니다.</p>
         <div class="table-scroll"><table>
           <tr><th>구분</th><td>방문 통계</td><td>이메일 문의</td></tr>
@@ -101,7 +125,7 @@
         </table></div>
         <p>Google의 개인정보 처리에 관한 내용은 <a href="https://policies.google.com/privacy">Google 개인정보처리방침</a>을 따릅니다.</p>
 
-        <h2>4. 동의와 관계없이 브라우저가 직접 연결하는 외부 서비스</h2>
+        <h2>5. 동의와 관계없이 브라우저가 직접 연결하는 외부 서비스</h2>
         <p>아래 서비스는 화면 표시와 내려받기를 위해 이용자의 브라우저가 직접 요청합니다. 이 과정에서 각 서비스가 IP 주소와 브라우저 정보를 받을 수 있으며, 운영자는 그 정보를 받지 않습니다. 각 서비스의 개인정보처리방침이 적용됩니다.</p>
         <ul>
           <li>Google Fonts (fonts.googleapis.com, fonts.gstatic.com): 영문 글꼴</li>
@@ -109,23 +133,23 @@
           <li>GitHub (api.github.com, github.com): 최신 릴리스 정보 조회, 프로그램 내려받기와 소스 저장소</li>
         </ul>
 
-        <h2>5. 파기</h2>
-        <p>방문 통계는 보유 기간이 끝나면 Google 애널리틱스의 자동 삭제 기능으로 지워집니다. 서버 접속 기록과 오류 기록은 2항의 주기에 따라 서버의 자동 정리 기능으로 지워집니다. 서버 설정에는 이 기록을 다른 곳으로 보내거나 백업하는 작업이 없습니다. 이메일 문의의 보관 기간과 파기 방법은 아직 정하지 않았습니다(2항). 그 전이라도 삭제를 요청하면 6항에 따라 처리합니다.</p>
+        <h2>6. 파기</h2>
+        <p>방문 통계는 보유 기간이 끝나면 Google 애널리틱스의 자동 삭제 기능으로 지워집니다. 서버 접속 기록과 오류 기록은 2항의 주기에 따라 서버의 자동 정리 기능으로 지워집니다. 서버 설정에는 이 기록을 다른 곳으로 보내거나 백업하는 작업이 없습니다. 이메일 문의의 보관 기간과 파기 방법은 아직 정하지 않았습니다(2항). 그 전이라도 삭제를 요청하면 7항에 따라 처리합니다. 이미지프롬프트 수강생 확인의 입력값은 비교 뒤 바로 버려지고, 로그인 실패 IP는 10분이 지나면 서버 메모리에서 지워집니다. <code class="inline">ip_gate</code> 쿠키는 30일 뒤 만료되거나 "나가기"를 누르면 브라우저에서 지워집니다(3항).</p>
 
-        <h2>6. 이용자의 권리와 행사 방법</h2>
+        <h2>7. 이용자의 권리와 행사 방법</h2>
         <ul>
           <li>방문 통계 동의는 1항의 쿠키 설정에서 언제든 철회할 수 있습니다.</li>
           <li>브라우저 설정에서 쿠키를 지우거나 막을 수 있으며, Google이 제공하는 <a href="https://tools.google.com/dlpage/gaoptout">Google 애널리틱스 차단 브라우저 부가기능</a>을 쓸 수도 있습니다.</li>
           <li>개인정보 열람·정정·삭제·처리정지 요청은 아래 연락처로 보내 주십시오. 방문 통계와 서버 접속 기록에는 이름이나 이메일이 없어, 요청하신 분의 기록을 특정하지 못할 수 있습니다.</li>
         </ul>
 
-        <h2>7. 만 14세 미만 아동</h2>
+        <h2>8. 만 14세 미만 아동</h2>
         <p>사이트는 회원가입이 없고 연령을 확인하지 않으며 아동의 개인정보를 따로 수집하지 않습니다.</p>
 
-        <h2>8. 안전성 확보 조치</h2>
+        <h2>9. 안전성 확보 조치</h2>
         <p>사이트는 HTTPS로만 제공되며, 페이지가 불러올 수 있는 외부 주소를 콘텐츠 보안 정책(CSP)으로 제한합니다. 처리하는 정보는 위에 적은 항목으로 최소화합니다.</p>
 
-        <h2>9. 개인정보 보호책임자와 문의</h2>
+        <h2>10. 개인정보 보호책임자와 문의</h2>
         <p>운영자: servi · 이메일: <a href="mailto:woorimro@gmail.com">woorimro@gmail.com</a></p>
         <p>개인정보 침해에 대한 신고나 상담은 아래 기관에도 할 수 있습니다.</p>
         <ul>
@@ -135,9 +159,9 @@
           <li>경찰청: 182, <a href="https://ecrm.police.go.kr">ecrm.police.go.kr</a></li>
         </ul>
 
-        <h2>10. 변경</h2>
+        <h2>11. 변경</h2>
         <p>이 방침을 바꾸면 이 페이지에 공지하고, 방문 통계의 수집 항목이 바뀌면 쿠키 동의를 다시 묻습니다.</p>
-        <p>시행일: 2026-11-13</p>
+        <p>시행일: 2026-11-17</p>
       </div>
     </section>
   </main>
