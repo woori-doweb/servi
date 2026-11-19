@@ -91,7 +91,7 @@
           <tr>
             <td>서버 접속 기록 (모든 방문)</td>
             <td>접속 기록: IP 주소, 접속 시각, 요청 주소, 응답 코드, 이전 페이지 주소, 브라우저 정보. 오류 기록: 오류가 난 요청의 IP 주소, 시각, 오류 내용</td>
-            <td>보안 사고 대응과 장애 분석</td>
+            <td>보안 사고 대응과 장애 분석, 오늘 방문자 수 집계(같은 IP 주소·브라우저 정보를 한 명으로 세어 숫자만 화면 아래에 표시하며, 그 숫자 외에는 따로 저장하지 않습니다)</td>
             <td>
               <ul>
                 <li>접속 기록: 매주 정리되어 최대 5주 뒤 자동 삭제. 한 주 동안 접속이 한 건도 없으면 그만큼 늘어납니다</li>
@@ -161,17 +161,18 @@
 
         <h2>11. 변경</h2>
         <p>이 방침을 바꾸면 이 페이지에 공지하고, 방문 통계의 수집 항목이 바뀌면 쿠키 동의를 다시 묻습니다.</p>
-        <p>시행일: 2026-11-17</p>
+        <p>시행일: 2026-11-19</p>
       </div>
     </section>
   </main>
 
   <footer class="site">
     <div class="wrap">
-      <span>© 2026 servi · <a href="mailto:woorimro@gmail.com">woorimro@gmail.com</a></span>
+      <span>© 2026 servi · <a href="mailto:woorimro@gmail.com">woorimro@gmail.com</a><span data-visitors hidden></span></span>
       <span><a href="/">모든 제품</a> · <a href="/privacy/">개인정보처리방침</a> · <button type="button" class="linklike" data-consent-open>쿠키 설정</button></span>
     </div>
   </footer>
   <script src="/assets/consent.js" type="module"></script>
+  <script src="/assets/visitors.js" type="module"></script>
 </body>
 </html>

@@ -11,10 +11,11 @@ dojang/index.html     인주공방 page (web service; source is private, so no r
 uiux/                 UI/UX 팁: index.html, uiux.css, uiux.js (page), hero.js (motion player), decks/ (generated), vendor/gsap.min.js
 privacy/index.html    privacy policy (operator servi, woorimro@gmail.com) with the cookie settings button
 404.html              not-found page (wire it as the server's 404 document)
-assets/               style.css, site.js, analytics.js, consent.js, favicon.svg, icons/
+assets/               style.css, site.js, analytics.js, consent.js, visitors.js, favicon.svg, icons/
 assets/og/            1200x630 social preview images, assets/logo-512.png (Organization logo)
 robots.txt, sitemap.xml, llms.txt
 scripts/check_site.py site check (not served)
+scripts/visitor_count.py daily visitor count, runs on the server from cron (not served)
 scripts/make_images.py regenerates assets/og/*.png and the logo (not served)
 scripts/build_uiux.py  regenerates uiux/decks/ and uiux/vendor/ from the motion deck exports (not served)
 ```
@@ -39,6 +40,26 @@ visitors are asked again. Every page must load `/assets/consent.js` and link `/p
 The server CSP must allow `https://www.googletagmanager.com` in `script-src`, and
 `https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com https://*.g.doubleclick.net`
 in `img-src` and `connect-src`.
+
+## Daily visitor count
+
+Every footer shows 「오늘 방문자 N명」 next to the copyright: `<span data-visitors hidden></span>` filled by
+`assets/visitors.js` from `/visitors.json`. The server writes that file every 5 minutes with
+`scripts/visitor_count.py`, which reads the servi.im access log and counts distinct IP + User-Agent pairs that
+loaded a page (GET 200/304 of a directory or `.html`) since 00:00 Korea time, skipping bots, previews, monitors and
+scripts. It covers every request the servi.im vhost logs, `/image-prompt/` included. No cookie or storage, consent-free;
+the privacy policy lists the count as a use of the server access log. The count stays hidden when the file is
+missing, is not for today (KST) or cannot be read, so local previews show nothing.
+
+Server setup (root, the access log is root-only):
+
+```
+install -m 755 scripts/visitor_count.py /usr/local/bin/servi-visitor-count
+echo '*/5 * * * * root /usr/local/bin/servi-visitor-count >/dev/null' > /etc/cron.d/servi-visitors
+```
+
+The CSP `connect-src` must include `'self'` for the fetch. A content deploy replaces the web root and drops
+`visitors.json`; the next cron run writes it again.
 
 ## UI/UX 팁 (/uiux/)
 

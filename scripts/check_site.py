@@ -6,16 +6,24 @@
 Local: every root-relative href/src exists (except /image-prompt/, a gated service outside this repo), every page
 nav links /image-prompt/, every sitemap URL maps to a page, every
 data-download id is defined in assets/site.js, no banned third-party product names, every page
-loads the consent banner and links the privacy policy, GA loads only after consent.
+loads the consent banner and links the privacy policy, GA loads only after consent, every page footer has the
+hidden visitor count slot and loads assets/visitors.js.
+Visitor count: scripts/visitor_count.py counts a sample access log (bots, assets, failures, other days skipped).
 Metadata: each indexable page has title, description, canonical = its sitemap URL, an og:image
 that exists in the repo, JSON-LD that parses, and FAQPage questions equal to the visible FAQ.
 Private source: pages in PRIVATE have no GitHub or git clone links.
 Services: every link to a *.servi.im service opens in a new tab and answers 200 (200 check skipped with --offline).
 Release: for each app in site.js, the newest matching GitHub release has a win-x64.zip
 asset whose download URL answers 200 (after redirects).
-Deployed (--base): pages 200 with the same bytes as the repo, unknown path 404.
+Deployed (--base): pages 200 with the same bytes as the repo, unknown path 404, /visitors.json is today's count
+and was updated in the last 15 minutes.
 """
 import argparse
+import datetime
+import importlib.util
+import os
+import subprocess
+import tempfile
 import json
 import pathlib
 import re
@@ -114,6 +122,9 @@ def local(apps):
         check("/assets/consent.js" in scripts and "googletagmanager" not in html,
               f"{page}: loads consent.js, no direct Google tag ({scripts})")
         check('href="/privacy/"' in html and "data-consent-open" in html, f"{page}: privacy link and cookie settings button")
+        foot = re.search(r'<footer class="site">(.*?)</footer>', html, re.S)
+        check(bool(foot) and '<span data-visitors hidden></span>' in foot[1] and "/assets/visitors.js" in scripts,
+              f"{page}: footer visitor count slot, loads visitors.js")
         nav = re.search(r'<div class="nav-links">(.*?)</div>', html, re.S)
         if nav:
             check(f'<a href="{GATED}">이미지프롬프트</a>' in nav[1], f"{page}: nav links {GATED} (이미지프롬프트, not hidden on mobile)")
@@ -230,12 +241,59 @@ def releases(apps):
             check(status == 200, f"{app}: {zip_asset['name']} download -> {status}")
 
 
+def visitor_count():
+    """scripts/visitor_count.py on a sample log: one count per IP + User-Agent with a page view today (KST)"""
+    path = ROOT / "scripts/visitor_count.py"
+    spec = importlib.util.spec_from_file_location("visitor_count", path)
+    vc = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(vc)
+    chrome = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+    safari = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 Version/18.1 Mobile Safari/604.1"
+
+    def line(ip, when, req, status, ua):
+        return f'{ip} - - [{when}] "{req} HTTP/1.1" {status} 512 "-" "{ua}"\n'
+
+    today = "19/Nov/2026"
+    sample = [
+        line("1.1.1.1", f"{today}:09:00:00 +0900", "GET /", 200, chrome),                 # counted
+        line("1.1.1.1", f"{today}:09:01:00 +0900", "GET /ohmyzip/", 200, chrome),          # same visitor
+        line("1.1.1.1", f"{today}:09:02:00 +0900", "GET /privacy/", 304, safari),          # counted: other browser
+        line("18.0.0.1", "18/Nov/2026:15:30:00 +0000", "GET /uiux/", 200, chrome),        # counted: 00:30 KST today
+        line("2.2.2.2", f"{today}:10:00:00 +0900", "GET /image-prompt/?a=1", 200, chrome),  # counted
+        line("3.3.3.3", f"{today}:10:00:00 +0900", "GET /assets/style.css", 200, chrome),  # asset
+        line("4.4.4.4", f"{today}:10:00:00 +0900", "GET /visitors.json", 200, chrome),     # not a page
+        line("5.5.5.5", f"{today}:10:00:00 +0900", "GET /no-such", 404, chrome),           # failed
+        line("6.6.6.6", f"{today}:10:00:00 +0900", "HEAD /", 200, chrome),                 # not GET
+        line("7.7.7.7", f"{today}:10:00:00 +0900", "GET /", 200,
+             "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"),   # bot
+        line("8.8.8.8", f"{today}:10:00:00 +0900", "GET /", 200, "servi-check"),          # site check
+        line("9.9.9.9", f"{today}:10:00:00 +0900", "GET /", 200, "-"),                    # no User-Agent
+        line("10.0.0.1", "18/Nov/2026:23:59:59 +0900", "GET /", 200, chrome),              # yesterday
+        'garbage line\n',
+    ]
+    n = vc.visitors(sample, datetime.date(2026, 11, 19))
+    check(n == 4, f"visitor_count: sample log counts {n} visitors (want 4)")
+    with tempfile.TemporaryDirectory() as d:
+        log = os.path.join(d, "servi.im-access.log")
+        with open(log + "-20261116", "w", encoding="utf-8") as f:  # rotated today: still read
+            f.write(line("11.0.0.1", f"{today}:00:00:05 +0900", "GET /", 200, chrome))
+        with open(log, "w", encoding="utf-8") as f:
+            f.writelines(sample)
+        out = os.path.join(d, "visitors.json")
+        r = subprocess.run([sys.executable, str(path), "--log", log, "--out", out, "--now", "2026-11-19T17:25:03+09:00"],
+                           capture_output=True, text=True)
+        data = json.loads(open(out, encoding="utf-8").read()) if r.returncode == 0 else None
+        check(data == {"date": "2026-11-19", "today": 5, "updated": "2026-11-19T17:25:03+09:00"},
+              f"visitor_count: run over log + newest rotated log writes {data or r.stderr.strip()}")
+
+
 def deployed(base):
     for page in INDEXABLE:
         url = base.rstrip("/") + "/" + page.removesuffix("index.html")
         status, body = request(url)
         check(status == 200 and body == (ROOT / page).read_bytes(), f"{url} -> {status}, bytes match repo")
-    for ref in ["/assets/style.css", "/assets/site.js", "/assets/analytics.js", "/assets/consent.js", "/assets/icons/ohmyzip.png",
+    for ref in ["/assets/style.css", "/assets/site.js", "/assets/analytics.js", "/assets/consent.js", "/assets/visitors.js",
+                "/assets/icons/ohmyzip.png",
                 "/assets/og/home.png", "/robots.txt", "/sitemap.xml", "/llms.txt",
                 "/uiux/uiux.css", "/uiux/uiux.js", "/uiux/hero.js", "/uiux/decks/deck.css", "/uiux/decks/states.js",
                 "/uiux/decks/heuristics.js", "/uiux/vendor/gsap.min.js",
@@ -244,6 +302,15 @@ def deployed(base):
         check(status == 200 and body == (ROOT / ref.lstrip("/")).read_bytes(), f"{ref} -> {status}, bytes match repo")
     status, _ = request(base.rstrip("/") + "/no-such-page-check")
     check(status == 404, f"unknown path -> {status} (want 404)")
+    status, body = request(base.rstrip("/") + "/visitors.json")
+    now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9)))
+    try:
+        data = json.loads(body)
+        fresh = now - datetime.datetime.fromisoformat(data["updated"]) < datetime.timedelta(minutes=15)
+        ok = isinstance(data["today"], int) and data["date"] == now.date().isoformat() and fresh
+    except (ValueError, KeyError, TypeError):
+        data, ok = body[:80], False
+    check(status == 200 and ok, f"/visitors.json -> {status}, today's count updated in the last 15 minutes ({data})")
 
 
 def main():
@@ -254,6 +321,7 @@ def main():
     apps = apps_from_js()
     check(len(apps) > 0, f"site.js defines apps: {', '.join(apps)}")
     local(apps)
+    visitor_count()
     metadata()
     if not a.offline:
         releases(apps)
