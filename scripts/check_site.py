@@ -242,48 +242,62 @@ def releases(apps):
 
 
 def visitor_count():
-    """scripts/visitor_count.py on a sample log: one count per IP + User-Agent with a page view today (KST)"""
+    """scripts/visitor_count.py on a sample log: one count per IP + User-Agent with a page view and a subresource
+    fetch today (KST)"""
     path = ROOT / "scripts/visitor_count.py"
     spec = importlib.util.spec_from_file_location("visitor_count", path)
     vc = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(vc)
     chrome = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
     safari = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 Version/18.1 Mobile Safari/604.1"
+    daum_app = "Mozilla/5.0 (Linux; Android 14; SM-S921N) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36 DaumApps/8.1.2"
 
     def line(ip, when, req, status, ua):
         return f'{ip} - - [{when}] "{req} HTTP/1.1" {status} 512 "-" "{ua}"\n'
 
+    def visit(ip, when, page, ua, asset="/assets/style.css", status=200):  # a page and one of its files
+        return [line(ip, when, f"GET {page}", 200, ua), line(ip, when, f"GET {asset}", status, ua)]
+
     today = "19/Nov/2026"
+    at = f"{today}:10:00:00 +0900"
     sample = [
-        line("1.1.1.1", f"{today}:09:00:00 +0900", "GET /", 200, chrome),                 # counted
+        *visit("1.1.1.1", f"{today}:09:00:00 +0900", "/", chrome, status=304),           # counted: file revalidated
         line("1.1.1.1", f"{today}:09:01:00 +0900", "GET /ohmyzip/", 200, chrome),          # same visitor
         line("1.1.1.1", f"{today}:09:02:00 +0900", "GET /privacy/", 304, safari),          # counted: other browser
-        line("18.0.0.1", "18/Nov/2026:15:30:00 +0000", "GET /uiux/", 200, chrome),        # counted: 00:30 KST today
-        line("2.2.2.2", f"{today}:10:00:00 +0900", "GET /image-prompt/?a=1", 200, chrome),  # counted
-        line("3.3.3.3", f"{today}:10:00:00 +0900", "GET /assets/style.css", 200, chrome),  # asset
-        line("4.4.4.4", f"{today}:10:00:00 +0900", "GET /visitors.json", 200, chrome),     # not a page
-        line("5.5.5.5", f"{today}:10:00:00 +0900", "GET /no-such", 404, chrome),           # failed
-        line("6.6.6.6", f"{today}:10:00:00 +0900", "HEAD /", 200, chrome),                 # not GET
-        line("7.7.7.7", f"{today}:10:00:00 +0900", "GET /", 200,
-             "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"),   # bot
-        line("8.8.8.8", f"{today}:10:00:00 +0900", "GET /", 200, "servi-check"),          # site check
-        line("9.9.9.9", f"{today}:10:00:00 +0900", "GET /", 200, "-"),                    # no User-Agent
-        line("10.0.0.1", "18/Nov/2026:23:59:59 +0900", "GET /", 200, chrome),              # yesterday
+        line("1.1.1.1", f"{today}:09:02:01 +0900", "GET /assets/site.js", 200, safari),
+        *visit("18.0.0.1", "18/Nov/2026:15:30:00 +0000", "/uiux/", chrome),              # counted: 00:30 KST today
+        *visit("2.2.2.2", at, "/image-prompt/?a=1", chrome, asset="/visitors.json"),     # counted
+        *visit("14.0.0.1", at, "/", daum_app),                                           # counted: Daum app browser
+        line("3.3.3.3", at, "GET /assets/style.css", 200, chrome),                     # file only, no page
+        line("12.0.0.1", at, "GET /", 200, chrome),                                    # HTML only: scanner
+        line("12.0.0.1", at, "GET /.env", 404, chrome),
+        *visit("13.0.0.1", at, "/", chrome, asset="/missing.css", status=404),          # its file failed
+        line("15.0.0.1", at, "GET /", 200, chrome),                                    # file fetched yesterday
+        line("15.0.0.1", "18/Nov/2026:22:00:00 +0900", "GET /assets/style.css", 200, chrome),
+        line("5.5.5.5", at, "GET /no-such", 404, chrome),                              # failed page
+        line("5.5.5.5", at, "GET /assets/style.css", 200, chrome),
+        line("6.6.6.6", at, "HEAD /", 200, chrome),                                    # not GET
+        line("6.6.6.6", at, "GET /assets/style.css", 200, chrome),
+        *visit("7.7.7.7", at, "/", "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"),  # bot
+        *visit("16.0.0.1", at, "/", "Mozilla/5.0 (compatible; Daum/4.1; +http://cs.daum.net/faq/15/4118.html)"),  # bot
+        *visit("8.8.8.8", at, "/", "servi-check"),                                        # site check
+        *visit("9.9.9.9", at, "/", "-"),                                                  # no User-Agent
+        *visit("10.0.0.1", "18/Nov/2026:23:59:59 +0900", "/", chrome),                   # yesterday
         'garbage line\n',
     ]
     n = vc.visitors(sample, datetime.date(2026, 11, 19))
-    check(n == 4, f"visitor_count: sample log counts {n} visitors (want 4)")
+    check(n == 5, f"visitor_count: sample log counts {n} visitors (want 5)")
     with tempfile.TemporaryDirectory() as d:
         log = os.path.join(d, "servi.im-access.log")
         with open(log + "-20261116", "w", encoding="utf-8") as f:  # rotated today: still read
-            f.write(line("11.0.0.1", f"{today}:00:00:05 +0900", "GET /", 200, chrome))
+            f.writelines(visit("11.0.0.1", f"{today}:00:00:05 +0900", "/", chrome))
         with open(log, "w", encoding="utf-8") as f:
             f.writelines(sample)
         out = os.path.join(d, "visitors.json")
         r = subprocess.run([sys.executable, str(path), "--log", log, "--out", out, "--now", "2026-11-19T17:25:03+09:00"],
                            capture_output=True, text=True)
         data = json.loads(open(out, encoding="utf-8").read()) if r.returncode == 0 else None
-        check(data == {"date": "2026-11-19", "today": 5, "updated": "2026-11-19T17:25:03+09:00"},
+        check(data == {"date": "2026-11-19", "today": 6, "updated": "2026-11-19T17:25:03+09:00"},
               f"visitor_count: run over log + newest rotated log writes {data or r.stderr.strip()}")
 
 

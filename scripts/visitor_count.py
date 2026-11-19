@@ -6,9 +6,11 @@ distinct visitors loaded a page today (Korea time) into the web root as /visitor
 
     {"date": "2026-11-19", "today": 123, "updated": "2026-11-19T17:25:03+09:00"}
 
-A visitor is one IP address + User-Agent pair with at least one page view: a GET answered 200 or 304
-for a directory or .html path (assets, /visitors.json and failed requests do not count). Requests whose
-User-Agent is empty or looks like a bot, link preview, monitor or script are skipped.
+A visitor is one IP address + User-Agent pair that, on the same day, has at least one page view (a GET answered
+200 or 304 for a directory or .html path) and also fetched at least one other file (CSS, JS, image, /visitors.json;
+GET 200/304). Every response is `Cache-Control: no-cache`, so a real browser leaves a 200 or 304 line for its
+subresources even on a repeat visit; scanners and link checkers that fake a browser User-Agent fetch the HTML only.
+Requests whose User-Agent is empty or looks like a bot, link preview, monitor or script are skipped.
 Only the number is written; addresses stay in memory for the run. Python 3.9 (EL9 system python).
 A content deploy replaces the web root and drops the file; the next run (at most 5 minutes) writes it again,
 and until then the footer simply hides the count.
@@ -27,7 +29,7 @@ MONTHS = {m: i for i, m in enumerate("Jan Feb Mar Apr May Jun Jul Aug Sep Oct No
 LINE = re.compile(r'^(\S+) \S+ \S+ \[(\d{2})/(\w{3})/(\d{4}):(\d{2}):(\d{2}):(\d{2}) ([+-])(\d{2})(\d{2})\] '
                   r'"(\S+) (\S+)[^"]*" (\d{3}) \S+ "(?:[^"\\]|\\.)*" "((?:[^"\\]|\\.)*)"')
 BOT = re.compile(r"bot|crawl|spider|slurp|scrap|preview|fetch|monitor|check|verify|curl|wget|python|httpx|"
-                 r"go-http|java/|okhttp|axios|undici|headless|lighthouse|facebookexternalhit|yeti|daum", re.I)
+                 r"go-http|java/|okhttp|axios|undici|headless|lighthouse|facebookexternalhit|yeti|daum/|daumoa", re.I)
 
 
 def is_page(path):
@@ -37,21 +39,21 @@ def is_page(path):
 
 
 def visitors(lines, day):
-    """distinct IP + User-Agent pairs with a page view on `day` (a KST date)"""
-    seen = set()
+    """distinct IP + User-Agent pairs with a page view and a subresource fetch on `day` (a KST date)"""
+    pages, files = set(), set()
     for line in lines:
         m = LINE.match(line)
         if not m:
             continue
         ip, dd, mon, yyyy, hh, mi, ss, sign, oh, om, method, path, status, ua = m.groups()
-        if method != "GET" or status not in ("200", "304") or not is_page(path) or ua in ("", "-") or BOT.search(ua):
+        if method != "GET" or status not in ("200", "304") or ua in ("", "-") or BOT.search(ua):
             continue
         offset = datetime.timedelta(hours=int(oh), minutes=int(om)) * (1 if sign == "+" else -1)
         at = datetime.datetime(int(yyyy), MONTHS.get(mon, 1), int(dd), int(hh), int(mi), int(ss),
                                tzinfo=datetime.timezone(offset))
         if at.astimezone(KST).date() == day:
-            seen.add((ip, ua))
-    return len(seen)
+            (pages if is_page(path) else files).add((ip, ua))
+    return len(pages & files)
 
 
 def log_lines(log, since):
@@ -69,12 +71,14 @@ def log_lines(log, since):
 
 
 def write_json(out, data):
+    """atomic replace. Runs as root in a folder another user can write: change the mode through the open fd, never
+    by path (a path chmod follows a symlink swapped in after mkstemp); mkstemp, replace and unlink do not follow one"""
     folder = os.path.dirname(os.path.abspath(out))
     fd, tmp = tempfile.mkstemp(dir=folder, prefix=".visitors-", suffix=".tmp")
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
+            os.fchmod(f.fileno(), 0o644)
             json.dump(data, f, ensure_ascii=False)
-        os.chmod(tmp, 0o644)
         os.replace(tmp, out)
     except BaseException:
         os.unlink(tmp)

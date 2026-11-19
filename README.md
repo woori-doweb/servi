@@ -46,8 +46,10 @@ in `img-src` and `connect-src`.
 Every footer shows 「오늘 방문자 N명」 next to the copyright: `<span data-visitors hidden></span>` filled by
 `assets/visitors.js` from `/visitors.json`. The server writes that file every 5 minutes with
 `scripts/visitor_count.py`, which reads the servi.im access log and counts distinct IP + User-Agent pairs that
-loaded a page (GET 200/304 of a directory or `.html`) since 00:00 Korea time, skipping bots, previews, monitors and
-scripts. It covers every request the servi.im vhost logs, `/image-prompt/` included. No cookie or storage, consent-free;
+since 00:00 Korea time loaded a page (GET 200/304 of a directory or `.html`) and also fetched at least one other file
+(GET 200/304; every response is `no-cache`, so real browsers always leave such a line, HTML-only scanners do not),
+skipping bots, previews, monitors and scripts. It runs as root in a folder `servi` can write, so it sets the file
+mode through the open fd, never by path. It covers every request the servi.im vhost logs, `/image-prompt/` included. No cookie or storage, consent-free;
 the privacy policy lists the count as a use of the server access log. The count stays hidden when the file is
 missing, is not for today (KST) or cannot be read, so local previews show nothing.
 
