@@ -4,8 +4,8 @@
   python -X utf8 scripts/check_site.py --base https://servi.im   # also check the deployed site
 
 Local: every root-relative href/src exists (except /image-prompt/, a gated service outside this repo), every page
-nav links /image-prompt/ and the 제안서 스튜디오 service (STUDIO, new tab), every sitemap URL maps to a page, every
-data-download id is defined in assets/site.js, no banned third-party product names, every page
+nav links /image-prompt/ and the ohMyPPT service (STUDIO, new tab), every sitemap URL maps to a page, every
+data-download id is defined in assets/site.js, no banned third-party product names, no retired product names, every page
 loads the consent banner and links the privacy policy, GA loads only after consent, every page footer has the
 hidden visitor count slot and loads assets/visitors.js.
 Visitor count: scripts/visitor_count.py counts a sample access log (bots, assets, failures, other days skipped).
@@ -38,9 +38,10 @@ META = [p for p in INDEXABLE if p != "privacy/index.html"]  # title/description/
 PRIVATE = ["dojang/index.html", "studio/index.html"]  # products whose source is not public
 GATED = "/image-prompt/"  # login-gated service on the same host, proxied by the server; not in this repo
 STUDIO = ('<a href="https://studio.servi.im/" class="hide-mobile" data-service="studio" target="_blank" rel="noopener">'
-          '제안서 스튜디오</a>')  # login-gated web service on its own host; hidden on mobile, the home card links it there
+          'ohMyPPT</a>')  # login-gated web service on its own host; hidden on mobile, the home card links it there
 SERVICE_LINK = re.compile(r'href="(https://[a-z0-9-]+\.servi\.im/[^"]*)"')
 BANNED = re.compile(r"alsee|알씨|estsoft|altools|bandi|반디|winrar|winzip|7-zip|7zip|honeyview", re.I)
+RETIRED = re.compile(r"인주공방|제안서 ?스튜디오")  # renamed to ohMySign and ohMyPPT (2026-12-02)
 
 failures = []
 
@@ -130,7 +131,7 @@ def local(apps):
         nav = re.search(r'<div class="nav-links">(.*?)</div>', html, re.S)
         if nav:
             check(f'<a href="{GATED}">이미지프롬프트</a>' in nav[1], f"{page}: nav links {GATED} (이미지프롬프트, not hidden on mobile)")
-            check(STUDIO in nav[1], f"{page}: nav links https://studio.servi.im/ (제안서 스튜디오, new tab, desktop nav)")
+            check(STUDIO in nav[1], f"{page}: nav links https://studio.servi.im/ (ohMyPPT, new tab, desktop nav)")
     for js in [*(ROOT / "assets").glob("*.js"), *(ROOT / "uiux").glob("*.js"), *(ROOT / "uiux/guide").glob("*.js")]:
         for imp in re.findall(r"(?:from |import\()'((?:\./|/)[^']+)'", js.read_text(encoding="utf-8")):
             target = ROOT / imp.lstrip("/") if imp.startswith("/") else js.parent / imp
@@ -151,6 +152,10 @@ def local(apps):
             if p.is_file() and ".git" not in p.parts and p.suffix in {".html", ".css", ".js", ".xml", ".txt", ".md", ".svg"}
             and p.name != "check_site.py" and BANNED.search(p.read_text(encoding="utf-8"))]
     check(not hits, f"no banned names ({', '.join(hits) or 'none'})")
+    hits = [str(p.relative_to(ROOT)) for p in ROOT.rglob("*")
+            if p.is_file() and ".git" not in p.parts and p.suffix in {".html", ".js", ".xml", ".txt", ".md", ".py"}
+            and p.name != "check_site.py" and RETIRED.search(p.read_text(encoding="utf-8"))]
+    check(not hits, f"no retired names 인주공방·제안서 스튜디오 ({', '.join(hits) or 'none'})")
     for page in PRIVATE:
         html = (ROOT / page).read_text(encoding="utf-8").lower()
         check("github" not in html and "git clone" not in html, f"{page}: private source, no GitHub or git clone link")
@@ -311,6 +316,7 @@ def deployed(base):
         check(status == 200 and body == (ROOT / page).read_bytes(), f"{url} -> {status}, bytes match repo")
     for ref in ["/assets/style.css", "/assets/site.js", "/assets/analytics.js", "/assets/consent.js", "/assets/visitors.js",
                 "/assets/icons/ohmyzip.png", "/assets/icons/studio.png", "/assets/og/studio.png",
+                "/assets/icons/dojang.png", "/assets/og/dojang.png",
                 "/assets/og/home.png", "/robots.txt", "/sitemap.xml", "/llms.txt",
                 "/uiux/uiux.css", "/uiux/uiux.js", "/uiux/hero.js", "/uiux/decks/deck.css", "/uiux/decks/states.js",
                 "/uiux/decks/heuristics.js", "/uiux/vendor/gsap.min.js",
