@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>제안서 스튜디오 — RFP로 제안 발표 자료 만들기 | servi</title>
+  <meta name="description" content="제안서 스튜디오는 RFP(제안요청서)와 자료를 넣으면 AI가 기획, 원고, 디자인 렌더까지 진행해 제안 발표 자료를 PDF·PPTX로 만들어 주는 웹 도구입니다. 등록된 수강생이 로그인해 씁니다.">
+  <link rel="canonical" href="https://servi.im/studio/">
+  <meta property="og:site_name" content="servi">
+  <meta property="og:title" content="제안서 스튜디오 — 제안 발표 자료 만들기 웹 도구">
+  <meta property="og:description" content="RFP와 자료를 넣으면 AI가 기획 → 원고 → 디자인 렌더까지 진행해 제안 발표 자료(PDF·PPTX)를 만드는 웹 도구.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://servi.im/studio/">
+  <meta property="og:image" content="https://servi.im/assets/og/studio.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="제안서 스튜디오 — 제안 발표 자료 만들기 웹 도구">
+  <meta property="og:locale" content="ko_KR">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="theme-color" content="#2F5BEA">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "@id": "https://servi.im/studio/#app",
+        "name": "제안서 스튜디오",
+        "alternateName": "Proposal Studio",
+        "url": "https://studio.servi.im/",
+        "description": "RFP(제안요청서)와 자료를 넣으면 AI가 기획, 원고, 디자인 렌더까지 진행해 제안 발표 자료를 PDF와 PPTX로 만들어 주는 웹 도구입니다. 등록된 수강생이 로그인해 쓰고, 본인 AI 계정을 연결해야 합니다.",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "웹 브라우저",
+        "featureList": ["기획(PLAN) 검토", "원고(CONTENT) 작성", "슬라이드 디자인 렌더", "PDF·PPTX 내보내기", "슬라이드 단위 수정 요청과 직접 편집", "테마 12종"],
+        "image": "https://servi.im/assets/icons/studio.png",
+        "inLanguage": "ko",
+        "publisher": { "@id": "https://servi.im/#organization" },
+        "mainEntityOfPage": "https://servi.im/studio/"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "servi", "item": "https://servi.im/" },
+          { "@type": "ListItem", "position": 2, "name": "제안서 스튜디오", "item": "https://servi.im/studio/" }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          { "@type": "Question", "name": "누가 쓸 수 있나요?", "acceptedAnswer": { "@type": "Answer", "text": "등록된 수강생만 쓸 수 있습니다. 이미지프롬프트와 같은 방식으로 이름과 전화번호 뒤 4자리로 로그인하며, 명단에 없으면 들어갈 수 없습니다." } },
+          { "@type": "Question", "name": "무엇을 넣으면 되나요?", "acceptedAnswer": { "@type": "Answer", "text": "RFP(제안요청서)와 참고 자료를 넣습니다. AI가 기획, 원고, 디자인 렌더 순서로 제안 발표 자료를 만듭니다." } },
+          { "@type": "Question", "name": "만든 자료는 어떤 파일로 받나요?", "acceptedAnswer": { "@type": "Answer", "text": "PDF와 PPTX로 내보냅니다." } },
+          { "@type": "Question", "name": "만든 슬라이드를 고칠 수 있나요?", "acceptedAnswer": { "@type": "Answer", "text": "네. 슬라이드 단위로 수정을 요청하거나 직접 편집할 수 있습니다." } },
+          { "@type": "Question", "name": "AI를 쓰려면 무엇이 필요한가요?", "acceptedAnswer": { "@type": "Answer", "text": "본인 AI 계정을 연결해야 합니다. 로그인한 뒤 설정의 엔진 화면에서 연결합니다." } },
+          { "@type": "Question", "name": "프로젝트는 몇 개까지 만들 수 있나요?", "acceptedAnswer": { "@type": "Answer", "text": "한 사람이 최대 3개까지 만들 수 있고, 자기 프로젝트만 보입니다." } }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="icon" type="image/png" href="/assets/icons/studio.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+  <nav class="site">
+    <div class="wrap">
+      <a class="logo" href="/">servi<em>.</em>im</a>
+      <div class="nav-links">
+        <a href="/#products">제품</a>
+        <a href="/image-prompt/">이미지프롬프트</a>
+        <a href="https://studio.servi.im/" class="hide-mobile" data-service="studio" target="_blank" rel="noopener">제안서 스튜디오</a>
+        <a href="#features" class="hide-mobile">기능</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="product-hero">
+    <div class="wrap">
+      <div>
+        <p class="eyebrow">Solution · 웹 · 수강생 전용</p>
+        <h1>제안서 스튜디오</h1>
+        <p class="sub">RFP(제안요청서)와 자료를 넣으면 AI가 기획 → 원고 → 디자인 렌더까지 진행해 제안 발표 자료를 만들어 줍니다. 결과는 PDF와 PPTX로 내보냅니다.</p>
+        <div class="hero-actions">
+          <a class="btn primary" data-service="studio" href="https://studio.servi.im/" target="_blank" rel="noopener">바로 쓰기</a>
+          <a class="btn ghost" href="#notice">쓰기 전에 알아 두기</a>
+        </div>
+        <p class="meta">웹 브라우저 · 설치 없음 · 등록된 수강생 로그인 · 본인 AI 계정 연결 필요</p>
+      </div>
+      <img class="icon" src="/assets/icons/studio.png" alt="제안서 스튜디오 아이콘" width="168" height="168">
+    </div>
+  </header>
+
+  <main>
+    <section class="section" id="features">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>할 수 <em>있는</em> 일</h2>
+          <p>기획을 검토하고, 원고를 만들고, 슬라이드로 렌더해 내보냅니다.</p>
+        </div>
+        <div class="features">
+          <div class="feature"><h3>기획(PLAN) 검토</h3><p>RFP와 자료를 바탕으로 AI가 세운 발표 기획을 먼저 확인합니다.</p></div>
+          <div class="feature"><h3>원고(CONTENT)</h3><p>검토한 기획에 맞춰 슬라이드별 원고를 만듭니다.</p></div>
+          <div class="feature"><h3>디자인 렌더</h3><p>원고를 슬라이드 디자인으로 렌더합니다. 테마는 12종 중에서 고릅니다.</p></div>
+          <div class="feature"><h3>슬라이드 단위 수정</h3><p>마음에 들지 않는 슬라이드만 골라 수정을 요청하거나 직접 편집합니다.</p></div>
+          <div class="feature"><h3>PDF·PPTX 내보내기</h3><p>완성한 발표 자료를 PDF와 PPTX로 받습니다.</p></div>
+          <div class="feature"><h3>내 프로젝트만</h3><p>사용자마다 자기 프로젝트만 보이고, 한 사람이 최대 3개까지 만듭니다.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="notice">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>쓰기 전에 <em>알아 두기</em></h2>
+        </div>
+        <ul class="req">
+          <li>등록된 수강생만 쓸 수 있습니다. 이미지프롬프트와 같은 방식으로 이름과 전화번호 뒤 4자리로 로그인합니다.</li>
+          <li>AI를 쓰려면 본인 AI 계정을 연결해야 합니다. 로그인한 뒤 설정의 엔진 화면에서 연결합니다.</li>
+          <li>설치할 프로그램은 없습니다. <a href="https://studio.servi.im/" target="_blank" rel="noopener">studio.servi.im</a>을 열어 바로 씁니다.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>자주 묻는 <em>질문</em></h2>
+        </div>
+        <div class="faq">
+          <details open><summary>누가 쓸 수 있나요?</summary><p>등록된 수강생만 쓸 수 있습니다. 이미지프롬프트와 같은 방식으로 이름과 전화번호 뒤 4자리로 로그인하며, 명단에 없으면 들어갈 수 없습니다.</p></details>
+          <details><summary>무엇을 넣으면 되나요?</summary><p>RFP(제안요청서)와 참고 자료를 넣습니다. AI가 기획, 원고, 디자인 렌더 순서로 제안 발표 자료를 만듭니다.</p></details>
+          <details><summary>만든 자료는 어떤 파일로 받나요?</summary><p>PDF와 PPTX로 내보냅니다.</p></details>
+          <details><summary>만든 슬라이드를 고칠 수 있나요?</summary><p>네. 슬라이드 단위로 수정을 요청하거나 직접 편집할 수 있습니다.</p></details>
+          <details><summary>AI를 쓰려면 무엇이 필요한가요?</summary><p>본인 AI 계정을 연결해야 합니다. 로그인한 뒤 설정의 엔진 화면에서 연결합니다.</p></details>
+          <details><summary>프로젝트는 몇 개까지 만들 수 있나요?</summary><p>한 사람이 최대 3개까지 만들 수 있고, 자기 프로젝트만 보입니다.</p></details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site">
+    <div class="wrap">
+      <span>© 2026 servi · <a href="mailto:woorimro@gmail.com">woorimro@gmail.com</a><span data-visitors hidden></span></span>
+      <span><a href="/">모든 제품</a> · <a href="https://studio.servi.im/" target="_blank" rel="noopener">제안서 스튜디오 열기</a> · <a href="/privacy/">개인정보처리방침</a> · <button type="button" class="linklike" data-consent-open>쿠키 설정</button></span>
+    </div>
+  </footer>
+
+  <script src="/assets/site.js" type="module"></script>
+  <script src="/assets/consent.js" type="module"></script>
+  <script src="/assets/visitors.js" type="module"></script>
+</body>
+</html>

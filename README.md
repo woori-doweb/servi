@@ -8,6 +8,7 @@ index.html            product list (cards filtered by category)
 ohmyzip/index.html    ohmyZip page
 ohmypic/index.html    ohMypic page
 dojang/index.html     인주공방 page (web service; source is private, so no repository links)
+studio/index.html     제안서 스튜디오 page (login-gated web service at https://studio.servi.im/; no repository links)
 uiux/                 UI/UX 팁: index.html, uiux.css, uiux.js (page), hero.js (motion player), decks/ (generated), vendor/gsap.min.js
 privacy/index.html    privacy policy (operator servi, woorimro@gmail.com) with the cookie settings button
 404.html              not-found page (wire it as the server's 404 document)
@@ -82,6 +83,16 @@ Do not edit `uiux/decks/` by hand; re-run the script. GSAP is under its Standard
 name and the last 4 phone digits) that the server proxies under the same host; its content must never be committed here.
 The pages only link to it from the nav (`이미지프롬프트`) and `robots.txt` disallows it. Do not add it to `sitemap.xml`
 or `llms.txt`; `scripts/check_site.py` skips it in the local link check and asserts every nav links it.
+
+## 제안서 스튜디오 (studio.servi.im)
+
+A separate login-gated web service on its own host (course students sign in with name and the last 4 phone digits,
+the same roster as 이미지프롬프트). This site only introduces it: a `solution` card on the home page, `/studio/`, and a
+nav link `제안서 스튜디오` on every page that opens `https://studio.servi.im/` in a new tab. The nav link is `hide-mobile`
+(at 390 px it wrapped the nav onto two lines); on phones the home card and `/studio/` link it. The service has no
+JSON-LD of its own, so `WebApplication` here carries only the facts the service owner gave (no price, no engine
+details, no numbers). `scripts/check_site.py` asserts the nav link on every page. The icon is drawn by
+`scripts/make_images.py` (the service ships none).
 
 ## Adding a product
 
