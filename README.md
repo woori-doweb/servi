@@ -7,6 +7,8 @@ No build step: the repository root is the web root.
 index.html            product list (cards filtered by category)
 ohmyzip/index.html    ohmyZip page
 ohmypic/index.html    ohMypic page
+wstidy/index.html     wstidy page (source in apps/wstidy, releases tagged wstidy-v* in this repository)
+apps/                 program sources (not served)
 dojang/index.html     ohMySign page (web service; source is private, so no repository links)
 studio/index.html     ohMyPPT page (login-gated web service at https://studio.servi.im/; no repository links)
 uiux/                 UI/UX 팁: index.html, uiux.css, uiux.js (page), hero.js (motion player), decks/ (generated), vendor/gsap.min.js
@@ -25,7 +27,7 @@ scripts/build_uiux.py  regenerates uiux/decks/ and uiux/vendor/ from the motion 
 
 Download buttons link to the GitHub release page in plain HTML, so they work without JavaScript.
 `assets/site.js` asks the GitHub API for the newest release whose tag matches the app (`APPS` table) and
-rewrites the buttons to the direct `win-x64.zip` asset, filling in version, size, date and the SHA-256 link.
+rewrites the buttons to the direct zip asset (`win-x64.zip`; `win.zip` for wstidy), filling in version, size, date and the SHA-256 link.
 New releases appear on the site without a redeploy.
 
 ## Analytics and consent
@@ -118,5 +120,5 @@ python -X utf8 scripts/check_site.py --base https://servi.im  # plus the deploye
 
 ## Deploy
 
-Serve the repository root as static files (exclude `.git/`, `scripts/`, `README.md`).
+Serve the repository root as static files (exclude `.git/`, `scripts/`, `apps/`, `README.md`).
 `404.html` is the error document for unknown paths. Update by `git pull` in the web root or by copying the tree.

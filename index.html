@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>servi — 직접 만든 프로그램과 서비스</title>
-  <meta name="description" content="servi.im — 직접 만들어 쓰는 프로그램·유틸리티·서비스·솔루션을 한 곳에서. 압축 관리자 ohmyZip, 이미지 뷰어 ohMypic, 도장 이미지 만들기 ohMySign을 무료로 쓰세요.">
+  <meta name="description" content="servi.im — 직접 만들어 쓰는 프로그램·유틸리티·서비스·솔루션을 한 곳에서. 압축 관리자 ohmyZip, 이미지 뷰어 ohMypic, CPU·메모리 점검 wstidy, 도장 이미지 만들기 ohMySign을 무료로 쓰세요.">
   <link rel="canonical" href="https://servi.im/">
   <meta property="og:site_name" content="servi">
   <meta property="og:title" content="servi — 직접 만든 프로그램과 서비스">
@@ -50,8 +50,9 @@
         "itemListElement": [
           { "@type": "ListItem", "position": 1, "url": "https://servi.im/ohmyzip/", "name": "ohmyZip" },
           { "@type": "ListItem", "position": 2, "url": "https://servi.im/ohmypic/", "name": "ohMypic" },
-          { "@type": "ListItem", "position": 3, "url": "https://servi.im/dojang/", "name": "ohMySign" },
-          { "@type": "ListItem", "position": 4, "url": "https://servi.im/studio/", "name": "ohMyPPT" }
+          { "@type": "ListItem", "position": 3, "url": "https://servi.im/wstidy/", "name": "wstidy" },
+          { "@type": "ListItem", "position": 4, "url": "https://servi.im/dojang/", "name": "ohMySign" },
+          { "@type": "ListItem", "position": 5, "url": "https://servi.im/studio/", "name": "ohMyPPT" }
         ]
       }
     ]
@@ -148,6 +149,27 @@
             </div>
           </article>
 
+          <article class="card" data-cat="utility">
+            <div class="card-top">
+              <img src="/assets/icons/wstidy.png" alt="" width="56" height="56">
+              <div>
+                <h3><a href="/wstidy/">wstidy</a></h3>
+                <p class="tagline">CPU·메모리 점검 · Windows</p>
+              </div>
+            </div>
+            <p class="desc">CPU와 메모리를 쓰는 프로세스를 점검하고, 부모 없이 남은 개발 도구 프로세스를 골라 종료합니다. 종료는 직접 고르고 확인한 것만 합니다.</p>
+            <div class="meta">
+              <span class="badge live">정식</span>
+              <span data-version="wstidy">최신 버전</span>
+              <span>· 무료</span>
+              <span>· Python 필요</span>
+            </div>
+            <div class="actions">
+              <a class="btn primary" data-download="wstidy" href="https://github.com/woori-doweb/servi/releases?q=wstidy">내려받기</a>
+              <a class="btn ghost" href="/wstidy/">자세히</a>
+            </div>
+          </article>
+
           <article class="card" data-cat="service">
             <div class="card-top">
               <img src="/assets/icons/dojang.png" alt="" width="56" height="56">
@@ -214,15 +236,15 @@
         <div class="steps">
           <div class="step">
             <h3>배포본 받기</h3>
-            <p>제품 카드의 <strong>내려받기</strong>를 누르면 GitHub 릴리스의 최신 <code class="inline">win-x64.zip</code>을 받습니다. 같은 릴리스에 SHA-256 파일이 함께 있습니다.</p>
+            <p>제품 카드의 <strong>내려받기</strong>를 누르면 GitHub 릴리스의 최신 압축 파일(<code class="inline">.zip</code>)을 받습니다. 같은 릴리스에 SHA-256 파일이 함께 있습니다.</p>
           </div>
           <div class="step">
             <h3>압축 풀고 실행</h3>
-            <p>원하는 폴더에 풀고 <code class="inline">.exe</code>를 실행합니다. .NET Desktop Runtime 9(x64)가 필요합니다. 이후 업데이트는 앱이 스스로 확인합니다.</p>
+            <p>원하는 폴더에 풀고 <code class="inline">.exe</code>를 실행합니다. .NET Desktop Runtime 9(x64)가 필요합니다. 이후 업데이트는 앱이 스스로 확인합니다. wstidy는 <code class="inline">wstidy.cmd</code>를 실행하며 .NET 대신 Python 3.13이 필요하고, 새 버전은 이 사이트에서 다시 받습니다.</p>
           </div>
           <div class="step">
             <h3>git으로 소스 받기</h3>
-            <p>ohmyZip과 ohMypic의 소스 전체를 받아 직접 빌드할 수 있습니다.</p>
+            <p>ohmyZip과 ohMypic의 소스 전체를 받아 직접 빌드할 수 있습니다. wstidy 소스는 <a href="https://github.com/woori-doweb/servi/tree/main/apps/wstidy">servi 저장소</a>에 있습니다.</p>
             <div class="code"><code>git clone https://github.com/woori-doweb/ohmyzip.git</code><button type="button">복사</button></div>
           </div>
         </div>

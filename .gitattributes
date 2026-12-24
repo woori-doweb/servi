@@ -1,5 +1,7 @@
 * text=auto eol=lf
 *.png binary
+*.cmd text eol=crlf
+/apps export-ignore
 /scripts export-ignore
 /README.md export-ignore
 /.gitattributes export-ignore

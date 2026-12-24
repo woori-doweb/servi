@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>wstidy — Windows CPU·메모리 점검과 정리 | servi</title>
+  <meta name="description" content="wstidy는 Windows에서 CPU와 메모리를 쓰는 프로세스를 점검하고, 부모 없이 남은 node·python·bun 같은 개발 도구 프로세스를 골라 종료하는 무료 프로그램입니다.">
+  <link rel="canonical" href="https://servi.im/wstidy/">
+  <meta property="og:site_name" content="servi">
+  <meta property="og:title" content="wstidy — Windows CPU·메모리 점검과 정리">
+  <meta property="og:description" content="남아 있는 개발 도구 프로세스를 찾아 직접 고른 것만 종료하는 무료 프로그램.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://servi.im/wstidy/">
+  <meta property="og:image" content="https://servi.im/assets/og/wstidy.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="wstidy — Windows CPU·메모리 점검과 정리">
+  <meta property="og:locale" content="ko_KR">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="theme-color" content="#2F5BEA">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://servi.im/wstidy/#app",
+        "name": "wstidy",
+        "url": "https://servi.im/wstidy/",
+        "description": "Windows에서 CPU와 메모리를 쓰는 프로세스를 점검하고, 직접 고른 프로세스만 종료하는 프로그램.",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Windows 11",
+        "softwareRequirements": "Python 3.13",
+        "featureList": [
+          "CPU·메모리 점유 점검",
+          "부모 없이 남은 개발 도구 프로세스 찾기",
+          "정리 후보 한꺼번에 선택",
+          "Windows 핵심 프로세스와 백신 보호",
+          "종료 전 확인 창"
+        ],
+        "image": "https://servi.im/assets/icons/wstidy.png",
+        "downloadUrl": "https://github.com/woori-doweb/servi/releases?q=wstidy",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "KRW"
+        },
+        "inLanguage": "ko",
+        "publisher": {
+          "@id": "https://servi.im/#organization"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "servi",
+            "item": "https://servi.im/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "wstidy",
+            "item": "https://servi.im/wstidy/"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "wstidy는 무료인가요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "네. 무료로 내려받아 쓸 수 있고, 소스 코드는 GitHub woori-doweb/servi 저장소의 apps/wstidy 폴더에 공개되어 있습니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "어떤 프로세스가 정리 후보가 되나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "gjc, claude, codex, node, bun, python 계열이면서 부모 프로세스가 없고, 10초 동안 CPU를 1% 미만으로 쓰고, 시작한 지 30분이 넘은 것입니다. 쓰지 않는다고 확인된 것은 아니므로 명령줄을 보고 판단해야 합니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "한꺼번에 선택할 수 있나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "네. 정리 후보 모두 선택 버튼이나 표 제목의 선택을 누르면 됩니다. GJC 세션, TermWeave, 명령줄을 읽지 못한 항목은 쓰는 중일 수 있어 빠지고, 필요하면 한 줄씩 고릅니다. 일반 프로세스는 한꺼번에 고를 수 없습니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "자동으로 종료하는 것이 있나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "없습니다. 직접 고른 프로세스만 확인 창에서 승인한 뒤 종료합니다. 창이 없는 프로세스는 강제로 종료하므로 저장하지 않은 작업을 잃을 수 있습니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "실행하려면 무엇이 필요한가요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Windows 11과 Python 3.13이 필요합니다. 다른 라이브러리나 관리자 권한은 필요 없습니다. 받은 zip을 풀고 wstidy.cmd를 두 번 누르면 열립니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "점검한 내용을 인터넷으로 보내나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "보내지 않습니다. 점검과 종료는 모두 내 PC 안에서만 하고, 점검 결과를 파일로 저장하지도 않습니다."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="icon" type="image/png" href="/assets/icons/wstidy.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+  <nav class="site">
+    <div class="wrap">
+      <a class="logo" href="/">servi<em>.</em>im</a>
+      <div class="nav-links">
+        <a href="/#products">제품</a>
+        <a href="/image-prompt/">이미지프롬프트</a>
+        <a href="https://studio.servi.im/" class="hide-mobile" data-service="studio" target="_blank" rel="noopener">ohMyPPT</a>
+        <a href="#features" class="hide-mobile">기능</a>
+        <a href="https://github.com/woori-doweb/servi/tree/main/apps/wstidy">GitHub</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="product-hero">
+    <div class="wrap">
+      <div>
+        <p class="eyebrow">Utility · Windows</p>
+        <h1>wstidy</h1>
+        <p class="sub">CPU와 메모리를 쓰는 프로세스를 점검하고, 작업이 끝난 뒤에도 남아 있는 개발 도구 프로세스를 골라 종료합니다.</p>
+        <div class="hero-actions">
+          <a class="btn primary" data-download="wstidy" href="https://github.com/woori-doweb/servi/releases?q=wstidy">내려받기 <small data-version="wstidy"></small></a>
+          <a class="btn ghost" data-notes="wstidy" href="https://github.com/woori-doweb/servi/releases?q=wstidy">릴리스 노트</a>
+        </div>
+        <p class="meta">Windows 11 · Python 3.13 필요 · <span data-size="wstidy">zip 배포본</span> · <span data-date="wstidy">GitHub 릴리스</span> · <a data-sha="wstidy" href="#" hidden>SHA-256</a></p>
+      </div>
+      <img class="icon" src="/assets/icons/wstidy.png" alt="wstidy 아이콘" width="168" height="168">
+    </div>
+  </header>
+
+  <main>
+    <section class="section" id="features">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>할 수 <em>있는</em> 일</h2>
+          <p>자동으로 종료하는 것은 없습니다. 고르고 확인한 것만 종료합니다.</p>
+        </div>
+        <div class="features">
+          <div class="feature"><h3>점검</h3><p>10초 동안 CPU 사용량을 재고, 프로세스마다 메모리와 시작 시각, 부모, 명령줄을 표로 보여 줍니다.</p></div>
+          <div class="feature"><h3>정리 후보 찾기</h3><p>부모 없이 30분 넘게 남아 있고 CPU를 거의 쓰지 않는 node·bun·python·claude·codex·gjc 프로세스를 표시하고 근거를 적습니다.</p></div>
+          <div class="feature"><h3>한꺼번에 선택</h3><p>정리 후보를 버튼 하나로 고르고 해제합니다. 쓰는 중일 수 있는 항목은 빼고 이유를 보여 줍니다.</p></div>
+          <div class="feature"><h3>보호</h3><p>Windows 핵심 프로세스, 백신, 탐색기, 다른 계정의 프로세스와 신원을 읽지 못한 것은 선택할 수 없습니다.</p></div>
+          <div class="feature"><h3>확인하고 종료</h3><p>확인 창에서 승인한 뒤에도 시작 시각과 보호 여부를 다시 봅니다. 점검 때와 다르면 종료하지 않습니다.</p></div>
+          <div class="feature"><h3>명령줄 가리기</h3><p>명령줄에서 key·pass·auth 같은 이름이 붙은 값과 주소의 계정 정보는 ***로 가립니다. 이름으로 알 수 없는 값은 가리지 못합니다.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="install">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>설치와 <em>실행</em></h2>
+          <p>설치 프로그램 없이 압축을 풀어 실행합니다.</p>
+        </div>
+        <ul class="req">
+          <li>Windows 11</li>
+          <li>Python 3.13 — 없으면 <a href="https://www.python.org/downloads/">python.org</a>에서 설치합니다. 다른 라이브러리는 필요 없습니다.</li>
+          <li>받은 zip을 원하는 폴더에 풀고 <code class="inline">wstidy.cmd</code>를 두 번 누릅니다. 점검에는 15초쯤 걸립니다.</li>
+          <li>관리자 권한이 필요 없습니다.</li>
+          <li>화면은 한국어입니다. 자동 업데이트는 없습니다.</li>
+        </ul>
+        <p class="note">정리 후보는 쓰지 않는다고 확인된 프로세스가 아닙니다. 개발용 서버나 열려 있는 세션도 들어갈 수 있으니 명령줄을 보고 고르세요. 창이 없는 프로세스는 강제로 종료하므로 저장하지 않은 작업을 잃을 수 있습니다. 코드 서명이 없어 처음 실행할 때 Windows가 경고할 수 있습니다.</p>
+        <div class="code"><code>git clone https://github.com/woori-doweb/servi.git</code><button type="button">복사</button></div>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>자주 묻는 <em>질문</em></h2>
+        </div>
+        <div class="faq">
+          <details open><summary>wstidy는 무료인가요?</summary><p>네. 무료로 내려받아 쓸 수 있고, 소스 코드는 GitHub <a href="https://github.com/woori-doweb/servi/tree/main/apps/wstidy">woori-doweb/servi 저장소의 apps/wstidy 폴더</a>에 공개되어 있습니다.</p></details>
+          <details><summary>어떤 프로세스가 정리 후보가 되나요?</summary><p>gjc, claude, codex, node, bun, python 계열이면서 부모 프로세스가 없고, 10초 동안 CPU를 1% 미만으로 쓰고, 시작한 지 30분이 넘은 것입니다. 쓰지 않는다고 확인된 것은 아니므로 명령줄을 보고 판단해야 합니다.</p></details>
+          <details><summary>한꺼번에 선택할 수 있나요?</summary><p>네. 정리 후보 모두 선택 버튼이나 표 제목의 선택을 누르면 됩니다. GJC 세션, TermWeave, 명령줄을 읽지 못한 항목은 쓰는 중일 수 있어 빠지고, 필요하면 한 줄씩 고릅니다. 일반 프로세스는 한꺼번에 고를 수 없습니다.</p></details>
+          <details><summary>자동으로 종료하는 것이 있나요?</summary><p>없습니다. 직접 고른 프로세스만 확인 창에서 승인한 뒤 종료합니다. 창이 없는 프로세스는 강제로 종료하므로 저장하지 않은 작업을 잃을 수 있습니다.</p></details>
+          <details><summary>실행하려면 무엇이 필요한가요?</summary><p>Windows 11과 Python 3.13이 필요합니다. 다른 라이브러리나 관리자 권한은 필요 없습니다. 받은 zip을 풀고 wstidy.cmd를 두 번 누르면 열립니다.</p></details>
+          <details><summary>점검한 내용을 인터넷으로 보내나요?</summary><p>보내지 않습니다. 점검과 종료는 모두 내 PC 안에서만 하고, 점검 결과를 파일로 저장하지도 않습니다.</p></details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site">
+    <div class="wrap">
+      <span>© 2026 servi · <a href="mailto:woorimro@gmail.com">woorimro@gmail.com</a><span data-visitors hidden></span></span>
+      <span><a href="/">모든 제품</a> · <a href="https://github.com/woori-doweb/servi/releases">전체 릴리스</a> · <a href="/privacy/">개인정보처리방침</a> · <button type="button" class="linklike" data-consent-open>쿠키 설정</button></span>
+    </div>
+  </footer>
+
+  <script src="/assets/site.js" type="module"></script>
+  <script src="/assets/consent.js" type="module"></script>
+  <script src="/assets/visitors.js" type="module"></script>
+</body>
+</html>

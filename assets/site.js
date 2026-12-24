@@ -7,6 +7,7 @@ import { track } from './analytics.js';
 const APPS = {
   ohmyzip: { repo: 'woori-doweb/ohmyzip', tag: /^v\d/, asset: /-win-x64\.zip$/ },
   ohmypic: { repo: 'woori-doweb/ohmyzip', tag: /^ohmypic-v\d/, asset: /-win-x64\.zip$/ },
+  wstidy: { repo: 'woori-doweb/servi', tag: /^wstidy-v\d/, asset: /-win\.zip$/ },
 };
 
 const CACHE_MS = 10 * 60 * 1000;
@@ -29,7 +30,9 @@ async function releases(repo) {
   return data;
 }
 
-function mb(bytes) { return (bytes / 1048576).toFixed(1) + ' MB'; }
+function mb(bytes) {
+  return bytes < 104858 ? Math.ceil(bytes / 1024) + ' KB' : (bytes / 1048576).toFixed(1) + ' MB';
+}
 
 async function upgrade(id) {
   const app = APPS[id];

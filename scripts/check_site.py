@@ -13,8 +13,8 @@ Metadata: each indexable page has title, description, canonical = its sitemap UR
 that exists in the repo, JSON-LD that parses, and FAQPage questions equal to the visible FAQ.
 Private source: pages in PRIVATE have no GitHub or git clone links.
 Services: every link to a *.servi.im service opens in a new tab and answers 200 (200 check skipped with --offline).
-Release: for each app in site.js, the newest matching GitHub release has a win-x64.zip
-asset whose download URL answers 200 (after redirects).
+Release: for each app in site.js, the newest matching GitHub release has the zip
+asset named in site.js whose download URL answers 200 (after redirects).
 Deployed (--base): pages 200 with the same bytes as the repo, unknown path 404, /visitors.json is today's count
 and was updated in the last 15 minutes.
 """
@@ -32,7 +32,7 @@ import urllib.error
 import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-PAGES = ["index.html", "ohmyzip/index.html", "ohmypic/index.html", "dojang/index.html", "studio/index.html", "uiux/index.html", "privacy/index.html", "404.html"]
+PAGES = ["index.html", "ohmyzip/index.html", "ohmypic/index.html", "wstidy/index.html", "dojang/index.html", "studio/index.html", "uiux/index.html", "privacy/index.html", "404.html"]
 INDEXABLE = [p for p in PAGES if p != "404.html"]  # deployed byte compare
 META = [p for p in INDEXABLE if p != "privacy/index.html"]  # title/description/og/JSON-LD checks
 PRIVATE = ["dojang/index.html", "studio/index.html"]  # products whose source is not public
@@ -315,7 +315,7 @@ def deployed(base):
         status, body = request(url)
         check(status == 200 and body == (ROOT / page).read_bytes(), f"{url} -> {status}, bytes match repo")
     for ref in ["/assets/style.css", "/assets/site.js", "/assets/analytics.js", "/assets/consent.js", "/assets/visitors.js",
-                "/assets/icons/ohmyzip.png", "/assets/icons/studio.png", "/assets/og/studio.png",
+                "/assets/icons/ohmyzip.png", "/assets/icons/wstidy.png", "/assets/og/wstidy.png", "/assets/icons/studio.png", "/assets/og/studio.png",
                 "/assets/icons/dojang.png", "/assets/og/dojang.png",
                 "/assets/og/home.png", "/robots.txt", "/sitemap.xml", "/llms.txt",
                 "/uiux/uiux.css", "/uiux/uiux.js", "/uiux/hero.js", "/uiux/decks/deck.css", "/uiux/decks/states.js",

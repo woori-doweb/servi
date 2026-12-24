@@ -17,6 +17,7 @@ CARDS = {
     "home": (None, "servi.im", "직접 만든 프로그램 · 유틸리티 · 서비스"),
     "ohmyzip": ("ohmyzip", "ohmyZip", "Windows 압축 관리자 · 무료"),
     "ohmypic": ("ohmypic", "ohMypic", "Windows 이미지 뷰어 · 무료"),
+    "wstidy": ("wstidy", "wstidy", "Windows CPU·메모리 점검과 정리 · 무료"),
     "dojang": ("dojang", "ohMySign", "도장 이미지 만들기 · 웹 서비스 · 무료"),
     "studio": ("studio", "ohMyPPT", "RFP로 제안 발표 자료 만들기 · 웹"),
     "uiux": (None, "UI/UX 팁", "상태 · 휴리스틱 · 접근성 실무 사전"),
@@ -128,6 +129,19 @@ def ohmyppt_icon(size):
     return im.resize((size, size), Image.LANCZOS)
 
 
+def wstidy_icon(size):
+    """usage bars and a check mark on a teal tile, drawn at 8x on the 64 grid, then downscaled"""
+    k = size * 8 / 64
+    im = Image.new("RGBA", (round(64 * k),) * 2, (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle([4 * k, 5 * k, 60 * k, 59 * k], radius=14 * k, fill=(20, 150, 136), outline=(10, 104, 95), width=round(2 * k))
+    for x, h in ((14, 26), (23, 18), (32, 10)):
+        d.rounded_rectangle([x * k, (47 - h) * k, (x + 6) * k, 47 * k], radius=1.6 * k, fill="white")
+    d.ellipse([35 * k, 12 * k, 55 * k, 32 * k], fill=(255, 206, 84), outline=(10, 104, 95), width=round(1.6 * k))
+    d.line([(x * k, y * k) for x, y in ((40, 22), (44, 26), (50.5, 18))], fill=(60, 45, 10), width=round(2.6 * k), joint="curve")
+    return im.resize((size, size), Image.LANCZOS)
+
+
 def card(icon, title, tagline):
     im = Image.new("RGB", (1200, 630), BG)
     d = ImageDraw.Draw(im)
@@ -143,6 +157,7 @@ def card(icon, title, tagline):
 
 def main():
     ohmyppt_icon(128).save(ROOT / "assets/icons/studio.png", optimize=True)  # before the cards: studio's uses it
+    wstidy_icon(128).save(ROOT / "assets/icons/wstidy.png", optimize=True)
     out = ROOT / "assets/og"
     out.mkdir(parents=True, exist_ok=True)
     for name, spec in CARDS.items():
